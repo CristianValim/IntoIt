@@ -174,6 +174,9 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .tabs.who .tab.a-3,.tabs.who .tab.a-4{background:var(--sheet);background-image:none;color:var(--blue)}
 .stamp.s-w{color:var(--blue)}
 .card .role b.who{background:var(--pink);color:var(--on-pink)}
+.resetdlg h2{font-size:clamp(32px,10vw,44px);margin:4px 0 12px}
+.resetdlg > p:not(.caps){margin-bottom:18px;font-size:16px}
+.resetbtns{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
 .bodydlg #bodyclose{display:block;margin:6px auto 0}
 .field input[type=text]{width:100%;min-height:52px;border:var(--rule);background:var(--sheet);padding:0 14px;font-size:17px;border-radius:0}
 .field input::placeholder{color:var(--hint)}
@@ -473,6 +476,16 @@ details.group:not([open]){padding-bottom:6px}
   <button class="btn primary" id="whook" type="button">Got it</button>
 </dialog>
 
+<dialog class="bodydlg resetdlg" id="resetdlg" aria-labelledby="resetT">
+  <p class="caps">Start over</p>
+  <h2 class="display" id="resetT">Clear your sheet?</h2>
+  <p>This clears all your answers, your name and your pole / hole pick. It can't be undone.</p>
+  <div class="resetbtns">
+    <button class="btn primary" id="resetyes" type="button">Clear and start over</button>
+    <button class="btn" id="resetno" type="button">Keep my sheet</button>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -745,11 +758,18 @@ function beginSwipe() {
   startDeck();
 }
 $("#toResults").onclick = () => renderResults();
-$("#restart").onclick = () => {
-  if (!confirm("Clear all your answers, your name and your body pick, and start over? This can't be undone.")) return;
+/* Start over: confirm in a card, close with the same drop-away as the body card */
+function closeCard(dlg, then) {
+  dlg.classList.add("closing");
+  setTimeout(() => { dlg.close(); dlg.classList.remove("closing"); if (then) then(); }, reduce ? 0 : 340);
+}
+$("#restart").onclick = () => { const d = $("#resetdlg"); d.classList.remove("closing"); d.showModal(); $("#resetno").focus(); };
+$("#resetno").onclick = () => closeCard($("#resetdlg"));
+$("#resetyes").onclick = () => closeCard($("#resetdlg"), () => {
   const keepAdult = S.adult;
   S = fresh(); S.adult = keepAdult; S.catsSeen = CATS.map(c => c.id); save(); renderIntro();
-};
+  toast("Cleared. Fresh sheet.");
+});
 /* Queue entries:
    number      one slot, answered on the usual scale (No / Yes / Love it / If they want)
    "w<id>"     who card for a two-role item: left neither, right both, up role 1, down role 2
