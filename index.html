@@ -163,6 +163,17 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes fadeout{to{opacity:0}}
 .bodypick button.picked{background:var(--pink-t);animation:pick .34s var(--ease)}
 @keyframes pick{35%{transform:scale(1.07) rotate(-2deg)}}
+.whodlg{max-height:calc(100dvh - 24px);overflow:auto}
+.whodlg h2{font-size:clamp(32px,10vw,44px);margin:4px 0 12px}
+.whodlg > p:not(.caps){margin-bottom:10px;font-size:15px;line-height:1.4}
+.whodlg .whohow{padding:10px 8px;gap:4px 8px}
+.whodlg .whohow .d{font-size:11px}
+.whodlg .whohow{margin-bottom:12px;background:var(--paper)}
+.whodlg .whohow .c{display:grid;place-items:center;font-size:13px;width:62px;height:78px}
+.whodlg .btn{width:100%;margin-bottom:8px}
+.tabs.who .tab.a-3,.tabs.who .tab.a-4{background:var(--sheet);background-image:none;color:var(--blue)}
+.stamp.s-w{color:var(--blue)}
+.card .role b.who{background:var(--pink);color:var(--on-pink)}
 .bodydlg #bodyclose{display:block;margin:6px auto 0}
 .field input[type=text]{width:100%;min-height:52px;border:var(--rule);background:var(--sheet);padding:0 14px;font-size:17px;border-radius:0}
 .field input::placeholder{color:var(--hint)}
@@ -414,21 +425,21 @@ details.group:not([open]){padding-bottom:6px}
   </div>
   <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
   <div class="stage" id="stage">
-    <div class="hint h-up" data-a="3"><svg class="i"><use href="#i-up"/></svg>Love it</div>
-    <div class="hint h-lt" data-a="1">No<svg class="i"><use href="#i-right"/></svg></div>
-    <div class="hint h-rt" data-a="2">Yes<svg class="i"><use href="#i-right"/></svg></div>
-    <div class="hint h-dn" data-a="4"><svg class="i"><use href="#i-down"/></svg>If my partner wants</div>
+    <div class="hint h-up" data-a="3"><svg class="i"><use href="#i-up"/></svg><span>Love it</span></div>
+    <div class="hint h-lt" data-a="1"><span>No</span><svg class="i"><use href="#i-right"/></svg></div>
+    <div class="hint h-rt" data-a="2"><span>Yes</span><svg class="i"><use href="#i-right"/></svg></div>
+    <div class="hint h-dn" data-a="4"><svg class="i"><use href="#i-down"/></svg><span>If my partner wants</span></div>
     <div class="pile" id="pile"></div>
   </div>
   <div class="skiprow">
     <button class="link" id="skip" type="button">Skip for now</button>
     <button class="link" id="skipcat" type="button">Skip this category</button>
   </div>
-  <div class="tabs" role="group" aria-label="Answer">
-    <button class="tab a-1" data-a="1" type="button"><svg class="i"><use href="#i-x"/></svg>No</button>
-    <button class="tab a-4" data-a="4" type="button"><svg class="i"><use href="#i-maybe"/></svg>If they want</button>
-    <button class="tab a-3" data-a="3" type="button"><svg class="i"><use href="#i-heart"/></svg>Love it</button>
-    <button class="tab a-2" data-a="2" type="button"><svg class="i"><use href="#i-check"/></svg>Yes</button>
+  <div class="tabs" id="tabs" role="group" aria-label="Answer">
+    <button class="tab a-1" data-a="1" type="button"><svg class="i"><use href="#i-x"/></svg><span>No</span></button>
+    <button class="tab a-4" data-a="4" type="button"><svg class="i"><use href="#i-maybe"/></svg><span>If they want</span></button>
+    <button class="tab a-3" data-a="3" type="button"><svg class="i"><use href="#i-heart"/></svg><span>Love it</span></button>
+    <button class="tab a-2" data-a="2" type="button"><svg class="i"><use href="#i-check"/></svg><span>Yes</span></button>
   </div>
 </main>
 
@@ -445,6 +456,21 @@ details.group:not([open]){padding-bottom:6px}
   </div>
   <p class="fine-sm">So you only get the questions that fit your body. You can change it from the start page.</p>
   <button class="link" id="bodyclose" type="button">Not now</button>
+</dialog>
+
+<dialog class="bodydlg whodlg" id="whodlg" aria-labelledby="whoT">
+  <p class="caps">New kind of card</p>
+  <h2 class="display" id="whoT">Who's it for?</h2>
+  <p>Some things can go either way. For those, you first swipe <b>who</b> it's for:</p>
+  <div class="how whohow" aria-label="How the who cards work">
+    <div class="d up"><svg class="i"><use href="#i-up"/></svg>Me / giving</div>
+    <div class="d lt"><svg class="i"><use href="#i-left"/></svg>Neither</div>
+    <div class="c" aria-hidden="true">Who?</div>
+    <div class="d rt">Both<svg class="i"><use href="#i-right"/></svg></div>
+    <div class="d dn"><svg class="i"><use href="#i-down"/></svg>Partner / receiving</div>
+  </div>
+  <p>The card names the two sides. Pick anyone and the next card asks how much you're into it, as usual.</p>
+  <button class="btn primary" id="whook" type="button">Got it</button>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -480,15 +506,15 @@ const CATS = [
     [151,"Same-gender partners","Partners who share your gender."],[152,"Different-gender partners","Partners whose gender isn't the same as yours."],
     [23,"Orgy setting","Group sex with several people at once."]]},
   { id:"general", name:"General", roles:R.give, pair:"swap", items:[
-    [24,"Handjobs / fingering","Using hands on someone's genitals."],[25,"Blowjobs","Oral sex on a penis."],[26,"Deep throating","Taking a penis all the way into the throat."],[27,"Swallowing","Swallowing semen."],[28,"Facials","Finishing on someone's face."],
-    [29,"Cunnilingus","Oral sex on a vulva."],[30,"Face-sitting","Sitting on a partner's face for oral."],[31,"Edging","Bringing someone close to orgasm, then stopping."],[32,"Teasing"],[33,"Stripping / Disrobing"],
+    [24,"Handjobs / fingering","Using hands on someone's genitals."],[25,"Blowjobs","Oral sex on a pole."],[26,"Deep throating","Taking a pole all the way into the throat."],[27,"Swallowing","Swallowing semen."],[28,"Facials","Finishing on someone's face."],
+    [29,"Cunnilingus","Oral sex on a hole."],[30,"Face-sitting","Sitting on a partner's face for oral."],[31,"Edging","Bringing someone close to orgasm, then stopping."],[32,"Teasing"],[33,"Stripping / Disrobing"],
     [34,"Mutual / shared masturbation"],[35,"Self-humiliation","Putting yourself down, by choice, because it turns you on."]]},
   { id:"penetration", name:"Penetration", roles:R.give, pair:"swap", items:[
-    [36,"Penetration"],[37,"Strap-on penetration"],[38,"Barebacking","Without a condom."],[39,"Tantric / Yoni stimulation","Slow, mindful massage of the vulva and vagina."],[40,"Fingering"],[41,"Object insertion","Inserting body-safe things that aren't sex toys."],[42,"Fisting","Inserting a whole hand."]]},
+    [36,"Penetration"],[37,"Strap-on penetration"],[38,"Barebacking","Without a condom."],[39,"Tantric / Yoni stimulation","Slow, mindful massage of the hole, inside and out."],[40,"Fingering"],[41,"Object insertion","Inserting body-safe things that aren't sex toys."],[42,"Fisting","Inserting a whole hand."]]},
   { id:"positions", name:"Special positions", roles:R.give, pair:"swap", items:[
     [43,"Free-hanging / loveswings","Sex in a swing or harness that holds a body up."],[44,"Up against walls"],[45,"69'ing","Oral sex on each other at the same time."],[46,"Rope / chain suspension","Being lifted off the ground with rope or chains."],[47,"Unseen actor","Someone you can't see joins in."],[48,"Stealth penetration","Being entered when you're not expecting it, agreed beforehand."]]},
   { id:"butt", name:"Butt stuff", roles:R.give, pair:"swap", items:[
-    [49,"Anal teasing / threats","Play around the anus, or teasing that it might happen."],[50,"Anal toys / plugging","Toys or plugs in the anus."],[51,"Anal sex, pegging","Pegging: anal sex with a strap-on."],[52,"Rimming","Licking or kissing the anus."],[53,"Double penetration","Two penetrations at once."],[54,"Anal fisting","A whole hand in the anus."]]},
+    [49,"Anal teasing / threats","Play around the back door, or teasing that it might happen."],[50,"Anal toys / plugging","Toys or plugs in the back door."],[51,"Anal sex, pegging","Pegging: back-door sex with a strap-on."],[52,"Rimming","Licking or kissing the back door."],[53,"Double penetration","Two penetrations at once."],[54,"Anal fisting","A whole hand in the back door."]]},
   { id:"restrictive", name:"Restrictive", roles:R.bind, pair:"swap", items:[
     [55,"Gag","Something in or over the mouth."],[56,"Collar"],[57,"Leash","A lead clipped to a collar."],[58,"Rope bondage","Tying someone up with rope."],[59,"Mitts","Padded mittens that stop the hands from grabbing."],
     [60,"Cufflings","Cuffs on wrists or ankles."],[61,"Wall / cross mounting","Being fixed to a wall or an X-shaped cross."],[62,"Stockades","A frame that locks the head and hands."],[63,"Chastity gear","A locked device that stops touching or arousal."],
@@ -507,7 +533,7 @@ const CATS = [
     [100,"Incest","Family roleplay between unrelated adults."],[101,"Ageplay","Adults roleplaying different ages."],[102,"Non-con / rapeplay","Consensual non-consent roleplay."],
     [103,"Necrophilia","Playing dead, roleplay only."],[104,"Nazi / War symbolism","Uniforms or symbols from war, in roleplay."],[105,"Cheating","Roleplay or agreed play framed as an affair."],[106,"Real public use","Sexual activity in real public places."]]},
   { id:"surrealism", name:"Surrealism", roles:R.surr, pair:"same", items:[
-    [107,"Futanari","Characters with both sets of genitals."],[108,"Furry","Animal characters with human traits, or fursuits."],[109,"Transformation","Changing body or species in a fantasy."],[110,"Tentacles","Fantasy creatures with tentacles."],[111,"Monster / Beast","Fantasy monsters or creatures."],[112,"Alien"]]},
+    [107,"Futanari","Characters with both a pole and a hole."],[108,"Furry","Animal characters with human traits, or fursuits."],[109,"Transformation","Changing body or species in a fantasy."],[110,"Tentacles","Fantasy creatures with tentacles."],[111,"Monster / Beast","Fantasy monsters or creatures."],[112,"Alien"]]},
   { id:"fluids", name:"Fluids", roles:null, items:[
     [113,"Blood","Blood as part of play."],[114,"Watersports","Play involving urine."],[115,"Scat","Play involving feces."],[116,"Cum play","Playing with semen on the body."]]},
   { id:"touch", name:"Touch & stimulation", roles:R.touch, pair:"swap", items:[
@@ -564,7 +590,7 @@ const myAns = () => Object.fromEntries(Object.entries(S.answers).filter(([s]) =>
    STATE (localStorage)
    ============================================================ */
 const KEY = "intoit:v1";
-const fresh = () => ({ v:1, name:"", body:"", adult:false, answers:{}, cats:CATS.map(c => c.id), queue:[], pos:0, hist:[] });
+const fresh = () => ({ v:1, name:"", body:"", adult:false, seenWho:false, answers:{}, cats:CATS.map(c => c.id), queue:[], pos:0, hist:[] });
 let S = fresh();
 try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.v === 1) S = Object.assign(fresh(), raw); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -718,9 +744,23 @@ $("#restart").onclick = () => {
   const keepAdult = S.adult;
   S = fresh(); S.adult = keepAdult; save(); renderIntro();
 };
+/* Queue entries:
+   number      one slot, answered on the usual scale (No / Yes / Love it / If they want)
+   "w<id>"     who card for a two-role item: left neither, right both, up role 1, down role 2
+   "i<id>.<m>" how-much card for the roles picked on the who card (m: 1 = role 1, 2 = role 2, 3 = both)
+   A who card only shows when both roles fit and neither is answered yet; otherwise the slots go one by one. */
+const isWho = q => typeof q === "string" && q[0] === "w";
+const isHow = q => typeof q === "string" && q[0] === "i";
+const qId = q => typeof q === "number" ? SLOTS.get(q).id : parseInt(q.slice(1), 10);
+const qMask = q => +q.split(".")[1];
+const qCat = q => typeof q === "number" ? SLOTS.get(q).cat : SLOTS.get(qId(q) * 2).cat;
+const qSlots = q => typeof q === "number" ? [q] : isWho(q) ? [qId(q) * 2, qId(q) * 2 + 1] : [1, 2].filter(b => qMask(q) & b).map(b => qId(q) * 2 + b - 1);
 function buildQueue() {
   S.queue = [];
-  for (const c of CATS) if (S.cats.includes(c.id)) for (const s of mySlots(c.id)) if (!S.answers[s]) S.queue.push(s);
+  for (const c of CATS) if (S.cats.includes(c.id)) for (const [id] of c.items) {
+    const slots = (c.roles ? [id * 2, id * 2 + 1] : [id * 2]).filter(s => fits(s) && !S.answers[s]);
+    if (c.roles && slots.length === 2) S.queue.push("w" + id); else S.queue.push(...slots);
+  }
   S.pos = 0; S.hist = []; save();
 }
 
@@ -733,23 +773,46 @@ let busy = false;
 
 function startDeck() { cards.forEach(el => el.remove()); cards.clear(); show("deck"); renderDeck(true); }
 
-function makeCard(slot) {
-  const d = SLOTS.get(slot);
-  const inCat = S.queue.filter(s => SLOTS.get(s).cat === d.cat);
-  const idx = inCat.indexOf(slot) + 1;
+function makeCard(q) {
+  const id = qId(q), cat = qCat(q);
+  const d = typeof q === "number" ? SLOTS.get(q) : SLOTS.get(id * 2);
+  const inCat = S.queue.filter(x => qCat(x) === cat && !isHow(x));
+  const idx = inCat.indexOf(isHow(q) ? "w" + id : q) + 1;
+  let role = "";
+  if (isWho(q)) role = `<div class="role"><b class="who">Who's it for?</b><span>${esc(cat.roles[0][0])} or ${esc(cat.roles[1][0])}, both, or neither</span></div>`;
+  else if (isHow(q)) { const m = qMask(q); role = `<div class="role"><b>${m === 3 ? "Both" : esc(cat.roles[m - 1][0])}</b><span>${m === 3 ? esc(cat.roles[0][0] + " and " + cat.roles[1][0].toLowerCase()) : esc(cat.roles[m - 1][1])} · how into it?</span></div>`; }
+  else if (d.role) role = `<div class="role"><b>${esc(d.role[0])}</b><span>${esc(d.role[1])}</span></div>`;
   const el = document.createElement("article");
   el.className = "card";
-  el.dataset.slot = slot;
-  el.setAttribute("aria-label", `${d.label}${d.role ? ", " + d.role[0] : ""}`);
+  el.dataset.q = q;
+  el.setAttribute("aria-label", `${d.label}${isWho(q) ? ", who is it for?" : d.role && !isHow(q) ? ", " + d.role[0] : ""}`);
   el.innerHTML = `
     <div class="tint"></div>
-    <div class="head"><span class="cat">${esc(d.cat.name)}</span><span class="pg">${idx} / ${inCat.length}</span></div>
-    ${d.role ? `<div class="role"><b>${esc(d.role[0])}</b><span>${esc(d.role[1])}</span></div>` : ""}
+    <div class="head"><span class="cat">${esc(cat.name)}</span><span class="pg">${idx} / ${inCat.length}</span></div>
+    ${role}
     <h2 class="name display ov" data-t="${esc(nb(d.label))}">${esc(nb(d.label))}</h2>
     ${d.desc ? `<p class="desc"><span>${esc(d.desc)}</span></p>` : ""}
     <div class="stamp"></div>`;
   return el;
 }
+/* the four directions' words for the card on top */
+function dirWords(q) {
+  if (isWho(q)) { const R = qCat(q).roles; return { 1:"Neither", 2:"Both", 3:R[0][0], 4:R[1][0] }; }
+  return { 1:"No", 2:"Yes", 3:"Love it", 4:"If my partner wants" };
+}
+function setMode(q) {
+  const w = dirWords(q), who = isWho(q);
+  stage.querySelectorAll(".hint").forEach(h => h.querySelector("span").textContent = w[h.dataset.a]);
+  $("#tabs").classList.toggle("who", who);
+  document.querySelectorAll(".tab").forEach(b => {
+    const a = +b.dataset.a;
+    b.querySelector("span").textContent = !who && a === 4 ? "If they want" : w[a];
+    b.querySelector("use").setAttribute("href", "#i-" + (who ? { 1:"x", 2:"check", 3:"up", 4:"down" } : { 1:"x", 2:"check", 3:"heart", 4:"maybe" })[a]);
+  });
+  if (who && !S.seenWho && !$("#whodlg").open) $("#whodlg").showModal();
+}
+$("#whook").onclick = () => $("#whodlg").close();
+$("#whodlg").addEventListener("close", () => { S.seenWho = true; save(); });
 function fitName(el) {
   const n = el.querySelector(".name"); if (!n) return;
   let size = Math.min(60, Math.max(34, el.clientWidth / 5.6));
@@ -762,6 +825,7 @@ function fitName(el) {
 function renderDeck(initial) {
   const want = S.queue.slice(S.pos, S.pos + 3);
   for (const [s, el] of cards) if (!want.includes(s)) { el.remove(); cards.delete(s); }
+  if (want.length) setMode(want[0]);
   want.forEach((s, i) => {
     let el = cards.get(s);
     if (!el) { el = makeCard(s); cards.set(s, el); pile.appendChild(el); fitName(el); }
@@ -787,8 +851,9 @@ function setDrag(el, a, p) {
   if (!a) { tint.style.opacity = 0; stamp.style.opacity = 0; return; }
   tint.className = "tint t-" + a;
   tint.style.opacity = Math.min(1, p);
-  stamp.className = "stamp s-" + a + (a === 4 ? " small" : "");
-  stamp.textContent = ANS[a].stamp;
+  const q = S.queue[S.pos], who = isWho(q), word = who ? dirWords(q)[a] : ANS[a].stamp;
+  stamp.className = "stamp " + (who && a > 2 ? "s-w" : "s-" + a) + (word.length > 7 ? " small" : "");
+  stamp.textContent = word;
   stamp.style.opacity = Math.min(1, p * 1.2);
   stamp.style.transform = `translate(-50%,-50%) rotate(-12deg) scale(${1.15 - Math.min(1, p) * .15})`;
 }
@@ -797,7 +862,7 @@ function answer(a, viaButton) {
   if (busy) return;
   const el = topCard(); if (!el) return;
   busy = true;
-  const slot = +el.dataset.slot;
+  const q = S.queue[S.pos];
   setDrag(el, a, 1);
   const w = innerWidth, h = innerHeight;
   const to = { 2:[w * 1.2, 40, 22], 1:[-w * 1.2, 40, -22], 3:[0, -h * 1.1, -6], 4:[0, h * 1.1, 6] }[a];
@@ -809,9 +874,15 @@ function answer(a, viaButton) {
   }
   if (navigator.vibrate) navigator.vibrate(8);
   setTimeout(() => {
-    S.answers[slot] = a;
+    if (isWho(q)) {
+      /* who: neither = No on both; one side = No on the other, then ask how much; both = ask for both */
+      const [s1, s2] = qSlots(q), m = { 1:0, 2:3, 3:1, 4:2 }[a];
+      if (!(m & 1)) S.answers[s1] = 1;
+      if (!(m & 2)) S.answers[s2] = 1;
+      if (m) S.queue.splice(S.pos + 1, 0, `i${qId(q)}.${m}`);
+    } else for (const s of qSlots(q)) S.answers[s] = a;
     S.hist.push(S.pos); S.pos++; save();
-    el.remove(); cards.delete(slot);
+    el.remove(); cards.delete(q);
     stage.classList.remove("dragging");
     stage.querySelectorAll(".hint").forEach(x => x.classList.remove("on"));
     busy = false;
@@ -826,7 +897,10 @@ function skip(n) {
 function undo() {
   if (busy || !S.hist.length) return;
   const p = S.hist.pop();
-  for (let i = p; i < S.pos; i++) delete S.answers[S.queue[i]];
+  const whoIds = new Set();
+  for (let i = p; i < S.pos; i++) { for (const s of qSlots(S.queue[i])) delete S.answers[s]; if (isWho(S.queue[i])) whoIds.add(qId(S.queue[i])); }
+  /* a who card being undone takes its follow-up how-much card with it */
+  S.queue = S.queue.filter((q, i) => i <= p || !(isHow(q) && whoIds.has(qId(q))));
   S.pos = p; save();
   const s = S.queue[p];
   const el = cards.get(s); if (el) { el.remove(); cards.delete(s); }
@@ -868,16 +942,17 @@ pile.addEventListener("pointercancel", endDrag);
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => answer(+b.dataset.a, true));
 $("#skip").onclick = () => skip(1);
 $("#skipcat").onclick = () => {
-  const cur = SLOTS.get(S.queue[S.pos]); if (!cur) return;
-  let n = 0; while (S.pos + n < S.queue.length && SLOTS.get(S.queue[S.pos + n]).cat === cur.cat) n++;
+  const q = S.queue[S.pos]; if (q === undefined) return;
+  const cat = qCat(q);
+  let n = 0; while (S.pos + n < S.queue.length && qCat(S.queue[S.pos + n]) === cat) n++;
   skip(n);
-  toast(`Skipped ${cur.cat.name}. You can come back to it later.`);
+  toast(`Skipped ${cat.name}. You can come back to it later.`);
 };
 $("#undo").onclick = undo;
 $("#deckHome").onclick = () => renderIntro();
 $("#deckList").onclick = () => renderResults();
 document.addEventListener("keydown", e => {
-  if ($("#deck").hidden || $("#bodydlg").open || e.target.matches("input")) return;
+  if ($("#deck").hidden || document.querySelector("dialog[open]") || e.target.matches("input")) return;
   const k = { ArrowRight:2, ArrowLeft:1, ArrowUp:3, ArrowDown:4 }[e.key];
   if (k) { e.preventDefault(); answer(k, true); }
   else if (e.key === "Backspace" || e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
@@ -1016,7 +1091,8 @@ function renderResults() {
     if (set) {
       const s = +set.dataset.set, a = +set.dataset.a;
       if (S.answers[s] === a) delete S.answers[s]; else S.answers[s] = a;
-      S.queue = S.queue.filter((q, i) => i < S.pos || q !== s);
+      /* drop the edited slot from cards still to come; a who/how card for it shrinks to its other slot */
+      S.queue = S.queue.flatMap((q, i) => i < S.pos || !qSlots(q).includes(s) ? [q] : qSlots(q).filter(x => x !== s && !S.answers[x] && fits(x)));
       save(); const y = scrollY; renderResults(); scrollTo(0, y); return;
     }
     const row = e.target.closest("button[data-row]");
