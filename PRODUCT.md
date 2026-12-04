@@ -33,7 +33,7 @@ Preference sheets are usually a dense grid of radio rows. This product uses one 
 
 - Used one-handed on a phone; desktop must also work (buttons and arrow keys).
 - Items with two roles (Giving/Receiving, Self/Partner, Dom/Sub, etc.) are answered per role.
-- When answering starts, a card asks "I have a: pole / hole" (abstract two-ink drawings); it can be changed from the start page. Role slots that don't fit that body (e.g. receiving a blowjob with a hole, receiving cunnilingus with a pole). Only acts that need that body are filtered: anyone can penetrate (fingers, toys, strap-on), give oral to any body, and so on are left out of the deck, the sheet and the share link. Rules live in `NEEDS` in index.html.
+- When answering starts, a card asks "I have a: pole / hole", or "Both / show me everything" (no filtering) (abstract two-ink drawings); it can be changed from the start page. Role slots that don't fit that body (e.g. receiving a blowjob with a hole, receiving cunnilingus with a pole). Only acts that need that body are filtered: anyone can penetrate (fingers, toys, strap-on), give oral to any body, and so on are left out of the deck, the sheet and the share link. Rules live in `NEEDS` in index.html.
 - Answers persist in the browser (localStorage).
 - Sharing: (1) a generated image of the results grouped by answer (Love it, Yes, If my partner wants, No), shared through the phone share sheet or downloaded; (2) a link that opens a read-only results dashboard, with answers encoded in the URL (no server). A person with their own answers can compare with a partner's link.
 

@@ -156,6 +156,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .bodypick .mis2{fill:var(--blue);transform:translate(4px,3px)}
 .bodypick .top{fill:var(--pink);stroke:var(--blue);stroke-width:3;stroke-linejoin:round}
 .bodypick .slit{fill:var(--blue)}
+.bodypick .wide{grid-column:1/-1;padding:0 12px;min-height:54px;justify-content:center;font-size:14px}
 .bodydlg #bodyclose{display:block;margin:6px auto 0}
 .field input[type=text]{width:100%;min-height:52px;border:var(--rule);background:var(--sheet);padding:0 14px;font-size:17px;border-radius:0}
 .field input::placeholder{color:var(--hint)}
@@ -374,7 +375,7 @@ details.group:not([open]){padding-bottom:6px}
     <input id="name" type="text" maxlength="30" autocomplete="off" placeholder="A nickname is fine">
   </div>
 
-  <p class="bodyline" id="bodyline" hidden>I have a <b id="bodyname"></b> <button class="link" id="bodychange" type="button">Change</button></p>
+  <p class="bodyline" id="bodyline" hidden><span id="bodytxt"></span> <button class="link" id="bodychange" type="button">Change</button></p>
 
   <section>
     <div class="cats-head"><h2 class="display">What to cover</h2><button class="link" id="allcats" type="button">Select all</button></div>
@@ -434,6 +435,7 @@ details.group:not([open]){padding-bottom:6px}
   <div class="bodypick" id="bodypick">
     <button type="button" data-body="pole" aria-pressed="false"><svg viewBox="28 14 68 112" aria-hidden="true"><g class="mis2"><path d="M47 62h26v52a8 8 0 0 1-8 8H55a8 8 0 0 1-8-8z"/><path d="M41 63c0-27 38-27 38 0 0 6-8 6-19 4-11 2-19 2-19-4z"/></g><g class="top"><path d="M47 62h26v52a8 8 0 0 1-8 8H55a8 8 0 0 1-8-8z"/><path d="M41 63c0-27 38-27 38 0 0 6-8 6-19 4-11 2-19 2-19-4z"/></g></svg><span>Pole</span></button>
     <button type="button" data-body="hole" aria-pressed="false"><svg viewBox="28 14 68 112" aria-hidden="true"><g class="mis2"><path d="M60 20c30 28 30 72 0 100-30-28-30-72 0-100z"/></g><g class="top"><path d="M60 20c30 28 30 72 0 100-30-28-30-72 0-100z"/></g><path class="slit" d="M60 46c9 15 9 33 0 48-9-15-9-33 0-48z"/></svg><span>Hole</span></button>
+    <button type="button" class="wide" data-body="all" aria-pressed="false"><span>Both / show me everything</span></button>
   </div>
   <p class="fine-sm">So you only get the questions that fit your body. You can change it later on the start page.</p>
   <button class="link" id="bodyclose" type="button">Not now</button>
@@ -466,8 +468,11 @@ const CATS = [
     [5,"Spooning","Lying close, one curled behind the other."],[6,"Using real names","Real names instead of nicknames or roles."],[7,"Sleepover","Staying the night together."]]},
   { id:"clothing", name:"Clothing", roles:R.wear, pair:"swap", items:[
     [8,"Clothed sex"],[9,"Lingerie"],[10,"Stockings","Sheer leg hosiery, sometimes with garters."],[11,"Heels"],[12,"Leather"],[13,"Latex","Tight, shiny rubber clothing."],[14,"Uniform"],[15,"Cosplay","Dressing up as a character."],[16,"Cross-dressing","Wearing clothes usually worn by another gender."],[17,"Formal clothing","Suits, dresses, dressed-up smart."]]},
+  /* ids 18-22 (old binary male/female groupings) are retired: never reuse them */
   { id:"groupings", name:"Groupings", roles:null, items:[
-    [18,"You and 1 male"],[19,"You and 1 female"],[20,"You and 1 male, 1 female"],[21,"You and 2 males"],[22,"You and 2 females"],[23,"Orgy setting","Group sex with several people at once."]]},
+    [148,"One-on-one","You and one partner."],[149,"Threesome","You and two others."],[150,"Foursome","You and three others."],
+    [151,"Same-gender partners","Partners who share your gender."],[152,"Different-gender partners","Partners whose gender isn't the same as yours."],
+    [23,"Orgy setting","Group sex with several people at once."]]},
   { id:"general", name:"General", roles:R.give, pair:"swap", items:[
     [24,"Handjobs / fingering","Using hands on someone's genitals."],[25,"Blowjobs","Oral sex on a penis."],[26,"Deep throating","Taking a penis all the way into the throat."],[27,"Swallowing","Swallowing semen."],[28,"Facials","Finishing on someone's face."],
     [29,"Cunnilingus","Oral sex on a vulva."],[30,"Face-sitting","Sitting on a partner's face for oral."],[31,"Edging","Bringing someone close to orgasm, then stopping."],[32,"Teasing"],[33,"Stripping / Disrobing"],
@@ -514,7 +519,7 @@ const NEEDS = {
   25:[null,"pole"], 26:[null,"pole"], 27:[null,"pole"], 28:["pole",null],
   29:[null,"hole"], 38:["pole",null], 39:[null,"hole"],
 };
-const BODY = { pole:"Pole", hole:"Hole" };
+const BODY = { pole:"Pole", hole:"Hole", all:"Both / everything" };
 
 const ANS = {
   3:{ label:"Love it", stamp:"Love it", key:"love" },
@@ -543,7 +548,7 @@ for (const c of CATS) {
 }
 const TOTAL = SLOTS.size;
 /* does this slot fit the body picked on the intro? (no pick = show everything) */
-const fits = s => { const d = SLOTS.get(s), n = NEEDS[d.id] && NEEDS[d.id][d.ri]; return !n || !S.body || n === S.body; };
+const fits = s => { const d = SLOTS.get(s); if (!d) return false; const n = NEEDS[d.id] && NEEDS[d.id][d.ri]; return !n || !S.body || S.body === "all" || n === S.body; };
 const mySlots = cat => CAT_SLOTS[cat].filter(fits);
 const myTotal = () => [...SLOTS.keys()].filter(fits).length;
 /* my answers, minus any that no longer fit (kept in storage in case the pick changes back) */
@@ -641,7 +646,7 @@ function renderIntro(stay) {
   $("#name").value = S.name;
   $("#adult").checked = S.adult;
   $("#bodyline").hidden = !S.body;
-  $("#bodyname").textContent = S.body ? BODY[S.body] : "";
+  $("#bodytxt").innerHTML = S.body === "all" ? "Showing every question" : S.body ? `I have a <b>${BODY[S.body]}</b>` : "";
   $("#chips").innerHTML = CATS.map(c =>
     `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${esc(c.name)} <small>${mySlots(c.id).length}</small></button>`).join("");
   const n = answeredCount(myAns());
@@ -852,7 +857,7 @@ $("#skipcat").onclick = () => {
   toast(`Skipped ${cur.cat.name}. You can come back to it later.`);
 };
 $("#undo").onclick = undo;
-$("#deckHome").onclick = renderIntro;
+$("#deckHome").onclick = () => renderIntro();
 $("#deckList").onclick = () => renderResults();
 document.addEventListener("keydown", e => {
   if ($("#deck").hidden || e.target.matches("input")) return;
@@ -976,7 +981,7 @@ function renderResults() {
     : `<div class="note"><p>No answers yet. Swipe a few cards and your sheet fills in here.</p></div>`}
     <p class="foot">Answers live only in this browser. The link and image carry a copy of them; anyone you send them to can see them.</p>`;
   show("results");
-  $("#rHome").onclick = renderIntro;
+  $("#rHome").onclick = () => renderIntro();
   if ($("#keepGoing")) $("#keepGoing").onclick = () => {
     if (S.pos >= S.queue.length) {
       if (!S.cats.length) S.cats = CATS.map(c => c.id);
