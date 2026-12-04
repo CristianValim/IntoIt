@@ -40,7 +40,7 @@ Preference sheets are usually a dense grid of radio rows. This product uses one 
 ## Capabilities and Constraints
 
 - Interface language: English (whole site). Product name: English.
-- Content: 16 categories, 147 items, in English.
+- Content: 15 categories, 140 items, in English. Wording is queer-inclusive: anatomy is "pole" / "hole" (and "back door"), never tied to gender.
 - No backend, no accounts, no third-party upload. Hosting images on imgur-like services needs an API key; not done unless the user provides one.
 - 18+ confirmation before starting.
 
