@@ -227,6 +227,20 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .iamdlg #iamSkip{display:block;margin:6px auto 0}
 .rhead .iam{margin-top:8px;font-weight:600;color:var(--ink)}
 .rhead .iam b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.04em;color:var(--pink-d)}
+.pmix{border-top:var(--rule);padding-top:14px}
+.pmix h2{font-size:30px;color:var(--pink-d);text-shadow:var(--misreg)}
+.pmix-note{font-size:14px;color:var(--ink-2);margin:8px 0 12px}
+.ptable{border:var(--rule);background:var(--sheet)}
+.prow + .prow{border-top:1.5px solid var(--row-rule)}
+.prow summary{list-style:none;display:grid;grid-template-columns:minmax(0,8.5rem) 1fr 3.2rem;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;min-height:44px}
+.prow summary::-webkit-details-marker{display:none}
+.prow .pn{font-weight:600;font-size:15px;line-height:1.2}
+.prow .pbar{height:14px;border:2px solid var(--blue);background:var(--paper)}
+.prow .pbar i{display:block;height:100%;background:var(--blue)}
+.prow .pbar i.hi{background:var(--pink)}
+.prow b{font-family:var(--display);font-weight:400;font-size:15px;text-align:right;font-variant-numeric:tabular-nums;color:var(--blue)}
+.prow[open] summary{background:var(--paper)}
+.prow p{padding:0 12px 12px;font-size:14px;color:var(--ink-2)}
 .qtags.demo{margin-bottom:12px}
 .qtags.demo .qtag{min-height:0;font-size:13px;padding:6px 9px}
 .itemdlg h2{font-size:clamp(30px,9vw,42px);margin:4px 0 8px}
@@ -1335,6 +1349,83 @@ function byAnswerHtml(ans) {
     </details>`;
   }).join("");
 }
+/* ============================================================
+   PROFILE MIX (BDSM-test style table at the end of a sheet)
+   Worked out only from the person's own answers. Each archetype looks at a set of item roles:
+   [id, roleIndex] or [id, "*"] for every role. Love it = 100, Yes = 75, If they want = 40, No = 0;
+   unanswered slots are ignored. Shown only with enough answers. Not a validated test.
+   ============================================================ */
+const W8 = { 3:1, 2:.75, 4:.4, 1:0 };
+const rr = (ids, ri) => ids.map(id => [id, ri]);
+const PAIN = [124,125,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,146,147];
+const BIND = [55,58,59,60,61,62,63,64,65,66];
+const PEN = [36,37,38,40,42,50,51,53];
+const DS = [73,74,75,77,78,79,80,81];
+const ARCH = [
+  { name:"Dominant", what:"Taking control", items:rr(DS, 0) },
+  { name:"Submissive", what:"Handing over control", items:rr(DS, 1) },
+  { name:"Switch", what:"Enjoying both sides of control", from:["Dominant","Submissive"] },
+  { name:"Top", what:"Doing the penetrating", items:rr(PEN, 0) },
+  { name:"Bottom", what:"Being penetrated", items:rr(PEN, 1) },
+  { name:"Vers", what:"Topping and bottoming", from:["Top","Bottom"] },
+  { name:"Rigger", what:"Tying others up", items:[...rr(BIND, 1), [46,0]] },
+  { name:"Rope bunny", what:"Being tied up", items:[...rr(BIND, 0), [46,1]] },
+  { name:"Sadist", what:"Giving pain", items:rr(PAIN, 0) },
+  { name:"Masochist", what:"Receiving pain", items:rr(PAIN, 1) },
+  { name:"Degrader", what:"Degrading a partner", items:[[83,1],[156,0],[157,0],[130,0]] },
+  { name:"Degradee", what:"Being degraded", items:[[83,0],[156,1],[157,1],[130,1],[89,0],[90,0],[35,0]] },
+  { name:"Service", what:"Getting off on giving", items:[[74,1],[117,0],[118,0],[119,0],[25,0],[29,0],[52,0]] },
+  { name:"Exhibitionist", what:"Being watched", items:[[84,0],[98,0],[106,0],[154,"*"],[155,"*"]] },
+  { name:"Voyeur", what:"Watching", items:[[85,"*"],[106,1]] },
+  { name:"Pet", what:"Being the pet", items:[[87,0],[88,0]] },
+  { name:"Owner / handler", what:"Having a pet", items:[[87,1],[88,1]] },
+  { name:"Little", what:"Playing the little", items:[[76,1],[101,0]] },
+  { name:"Caregiver", what:"Looking after a little", items:[[76,0]] },
+  { name:"Sensualist", what:"Touch and sensation", items:rr([2,5,117,118,119,120,121,140], "*") },
+  { name:"Roleplayer", what:"Scenes and scenarios", items:rr([82,86,92,94,96,98,99,100,105], "*") },
+  { name:"Group play", what:"More people in the room", items:rr([149,150,23,93], "*") },
+  { name:"Edge player", what:"Higher-risk play", items:rr([113,122,123,143,144,145], "*") },
+  { name:"Vanilla", what:"The classics", items:rr([1,2,3,4,5,7,148,24,34,36], "*") },
+];
+function archSlots(items) {
+  const out = [];
+  for (const [id, ri] of items) for (const k of ri === "*" ? [0, 1] : [ri]) { const s = id * 2 + k; if (SLOTS.has(s)) out.push(s); }
+  return [...new Set(out)];
+}
+function profileMix(ans) {
+  const byName = {}, rows = [];
+  for (const a of ARCH) {
+    if (a.from) continue;
+    const used = archSlots(a.items).filter(s => ans[s]);
+    if (used.length < Math.min(2, archSlots(a.items).length)) continue;
+    const pct = Math.round(used.reduce((n, s) => n + W8[ans[s]], 0) / used.length * 100);
+    const labels = [...new Set(used.filter(s => ans[s] > 1).map(s => SLOTS.get(s).label))];
+    byName[a.name] = { ...a, pct, n:used.length, labels };
+  }
+  for (const a of ARCH) {
+    if (!a.from) continue;
+    const [x, y] = a.from.map(n => byName[n]);
+    if (!x || !y) continue;
+    byName[a.name] = { ...a, pct:Math.min(x.pct, y.pct), n:x.n + y.n, labels:[] };
+  }
+  for (const a of ARCH) if (byName[a.name]) rows.push(byName[a.name]);
+  /* "Experimentalist": how open the whole sheet is */
+  const all = Object.keys(ans).filter(s => SLOTS.has(+s));
+  if (all.length >= 10) rows.push({ name:"Experimentalist", what:"Open to a wide range", pct:Math.round(all.reduce((n, s) => n + W8[ans[s]], 0) / all.length * 100), n:all.length, labels:[] });
+  return rows.sort((a, b) => b.pct - a.pct);
+}
+function mixTableHtml(ans, who) {
+  const rows = profileMix(ans);
+  if (!rows.length) return "";
+  return `<section class="pmix">
+    <h2 class="display">${who ? esc(who) + "'s" : "Your"} mix</h2>
+    <p class="pmix-note">Worked out from ${who ? "these" : "your"} answers only: Love it counts 100%, Yes 75%, If they want 40%, No 0. Not a validated test. Tap a row to see why.</p>
+    <div class="ptable">${rows.map(x => `<details class="prow">
+      <summary><span class="pn">${esc(x.name)}</span><span class="pbar" aria-hidden="true"><i class="${x.pct >= 70 ? "hi" : ""}" style="width:${x.pct}%"></i></span><b>${x.pct}%</b></summary>
+      <p>${esc(x.what)} · from ${x.n} answer${x.n === 1 ? "" : "s"}${x.labels.length ? `: ${esc(x.labels.slice(0, 8).join(", "))}${x.labels.length > 8 ? "…" : ""}` : x.from ? ` (lower of ${x.from.join(" and ")})` : ""}.</p>
+    </details>`).join("")}</div>
+  </section>`;
+}
 function mini(a) { return a ? `<span class="mini a-${a}">${a === 4 ? "If they want" : ANS[a].label}</span>` : `<span class="mini a-0">—</span>`; }
 function byCategoryHtml(ans, editable) {
   return CATS.map(c => `<section class="catblock">
@@ -1389,6 +1480,7 @@ function renderResults() {
     </div>
     <div id="rbody">${view === "answer" ? catMixHtml(mine) + byAnswerHtml(mine) : byCategoryHtml(mine, true)}</div>`
     : `<div class="note"><p>No answers yet. Swipe a few cards and your sheet fills in here.</p></div>`}
+    ${some ? mixTableHtml(mine) : ""}
     <p class="foot">Answers live only in this browser. The link and image carry a copy of them; anyone you send them to can see them.</p>`;
   show("results");
   $("#rHome").onclick = () => renderIntro();
@@ -1451,7 +1543,8 @@ function renderShared(ans, name, iam) {
       <button role="tab" data-v="answer" aria-selected="${view === "answer"}">By answer</button>
       <button role="tab" data-v="category" aria-selected="${view === "category"}">By category</button>
     </div>
-    <div>${view === "answer" ? catMixHtml(ans) + byAnswerHtml(ans) : byCategoryHtml(ans, false)}</div>`;
+    <div>${view === "answer" ? catMixHtml(ans) + byAnswerHtml(ans) : byCategoryHtml(ans, false)}</div>
+    ${mixTableHtml(ans, who)}`;
   show("results");
   r.onclick = null;
   r.querySelectorAll(".seg button").forEach(b => b.onclick = () => { view = b.dataset.v; renderShared(ans, name, iam); });
