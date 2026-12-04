@@ -138,7 +138,8 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .how .rt{grid-column:3;grid-row:2;justify-self:start;color:var(--blue)}
 .how .c{grid-column:2;grid-row:2}
 
-.field label{display:block;font-weight:600;margin-bottom:8px}
+.field label,.field .lbl{display:block;font-weight:600;margin-bottom:8px}
+.fine-sm{margin-top:8px;font-size:14px;color:var(--ink-2)}
 .field input[type=text]{width:100%;min-height:52px;border:var(--rule);background:var(--sheet);padding:0 14px;font-size:17px;border-radius:0}
 .field input::placeholder{color:var(--hint)}
 
@@ -241,7 +242,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .actions .btn{font-size:13px;padding:0 10px;gap:8px}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:var(--rule)}
 .seg button{min-height:46px;font-family:var(--display);font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--blue);background:var(--sheet)}
-.seg button[aria-selected=true]{background:var(--blue);color:var(--sheet)}
+.seg button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--blue);color:var(--sheet)}
 .group{border-top:var(--rule);padding-top:14px}
 .group h2{font-size:30px;display:flex;align-items:baseline;gap:10px}
 .group h2 small{font-family:var(--body);font-size:16px;font-weight:600;color:var(--ink-2)}
@@ -278,6 +279,7 @@ details.group:not([open]){padding-bottom:6px}
 .row{border-bottom:1.5px solid var(--row-rule);padding:10px 0}
 .row .top{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:40px}
 .row .top .nm{flex:1;font-weight:600;font-size:16px}
+.row .top .nm .only{font-style:normal;font-weight:500;font-size:13px;color:var(--ink-2)}
 .mini{display:inline-flex;align-items:center;min-height:28px;padding:0 8px;border:2px solid var(--blue);font-family:var(--display);font-size:10px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 .mini.a-0{color:var(--ink-2);border-style:dashed;background:transparent}
 .minis{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -353,6 +355,15 @@ details.group:not([open]){padding-bottom:6px}
   <div class="field">
     <label for="name">Name on your sheet <span style="font-weight:400;color:var(--ink-2)">(optional)</span></label>
     <input id="name" type="text" maxlength="30" autocomplete="off" placeholder="A nickname is fine">
+  </div>
+
+  <div class="field">
+    <p class="lbl" id="bodyl">I have a</p>
+    <div class="seg" id="body" role="group" aria-labelledby="bodyl">
+      <button type="button" data-body="pole" aria-pressed="false">Pole</button>
+      <button type="button" data-body="hole" aria-pressed="false">Hole</button>
+    </div>
+    <p class="fine-sm">So you only get the questions that fit your body. You can change it here any time.</p>
   </div>
 
   <section>
@@ -433,48 +444,56 @@ const CATS = [
     [1,"Romance / Affection"],[2,"Hugging"],[3,"Kissing (body)","Kisses anywhere but the mouth."],[4,"Kissing (mouth)"],
     [5,"Spooning","Lying close, one curled behind the other."],[6,"Using real names","Real names instead of nicknames or roles."],[7,"Sleepover","Staying the night together."]]},
   { id:"clothing", name:"Clothing", roles:R.wear, pair:"swap", items:[
-    [8,"Clothed sex"],[9,"Lingerie"],[10,"Stockings"],[11,"Heels"],[12,"Leather"],[13,"Latex"],[14,"Uniform"],[15,"Cosplay"],[16,"Cross-dressing"],[17,"Formal clothing"]]},
+    [8,"Clothed sex"],[9,"Lingerie"],[10,"Stockings","Sheer leg hosiery, sometimes with garters."],[11,"Heels"],[12,"Leather"],[13,"Latex","Tight, shiny rubber clothing."],[14,"Uniform"],[15,"Cosplay","Dressing up as a character."],[16,"Cross-dressing","Wearing clothes usually worn by another gender."],[17,"Formal clothing","Suits, dresses, dressed-up smart."]]},
   { id:"groupings", name:"Groupings", roles:null, items:[
-    [18,"You and 1 male"],[19,"You and 1 female"],[20,"You and 1 male, 1 female"],[21,"You and 2 males"],[22,"You and 2 females"],[23,"Orgy setting"]]},
+    [18,"You and 1 male"],[19,"You and 1 female"],[20,"You and 1 male, 1 female"],[21,"You and 2 males"],[22,"You and 2 females"],[23,"Orgy setting","Group sex with several people at once."]]},
   { id:"general", name:"General", roles:R.give, pair:"swap", items:[
-    [24,"Handjobs / fingering","Using hands on someone's genitals."],[25,"Blowjobs"],[26,"Deep throating"],[27,"Swallowing"],[28,"Facials","Finishing on someone's face."],
-    [29,"Cunnilingus"],[30,"Face-sitting"],[31,"Edging","Bringing someone close to orgasm, then stopping."],[32,"Teasing"],[33,"Stripping / Disrobing"],
-    [34,"Mutual / shared masturbation"],[35,"Self-humiliation"]]},
+    [24,"Handjobs / fingering","Using hands on someone's genitals."],[25,"Blowjobs","Oral sex on a penis."],[26,"Deep throating","Taking a penis all the way into the throat."],[27,"Swallowing","Swallowing semen."],[28,"Facials","Finishing on someone's face."],
+    [29,"Cunnilingus","Oral sex on a vulva."],[30,"Face-sitting","Sitting on a partner's face for oral."],[31,"Edging","Bringing someone close to orgasm, then stopping."],[32,"Teasing"],[33,"Stripping / Disrobing"],
+    [34,"Mutual / shared masturbation"],[35,"Self-humiliation","Putting yourself down, by choice, because it turns you on."]]},
   { id:"penetration", name:"Penetration", roles:R.give, pair:"swap", items:[
-    [36,"Penetration"],[37,"Strap-on penetration"],[38,"Barebacking","Without a condom."],[39,"Tantric / Yoni stimulation"],[40,"Fingering"],[41,"Object insertion"],[42,"Fisting"]]},
+    [36,"Penetration"],[37,"Strap-on penetration"],[38,"Barebacking","Without a condom."],[39,"Tantric / Yoni stimulation","Slow, mindful massage of the vulva and vagina."],[40,"Fingering"],[41,"Object insertion","Inserting body-safe things that aren't sex toys."],[42,"Fisting","Inserting a whole hand."]]},
   { id:"positions", name:"Special positions", roles:R.give, pair:"swap", items:[
-    [43,"Free-hanging / loveswings"],[44,"Up against walls"],[45,"69'ing"],[46,"Rope / chain suspension"],[47,"Unseen actor","Someone you can't see joins in."],[48,"Stealth penetration","Being entered when you're not expecting it, agreed beforehand."]]},
+    [43,"Free-hanging / loveswings","Sex in a swing or harness that holds a body up."],[44,"Up against walls"],[45,"69'ing","Oral sex on each other at the same time."],[46,"Rope / chain suspension","Being lifted off the ground with rope or chains."],[47,"Unseen actor","Someone you can't see joins in."],[48,"Stealth penetration","Being entered when you're not expecting it, agreed beforehand."]]},
   { id:"butt", name:"Butt stuff", roles:R.give, pair:"swap", items:[
-    [49,"Anal teasing / threats"],[50,"Anal toys / plugging"],[51,"Anal sex, pegging"],[52,"Rimming"],[53,"Double penetration"],[54,"Anal fisting"]]},
+    [49,"Anal teasing / threats","Play around the anus, or teasing that it might happen."],[50,"Anal toys / plugging","Toys or plugs in the anus."],[51,"Anal sex, pegging","Pegging: anal sex with a strap-on."],[52,"Rimming","Licking or kissing the anus."],[53,"Double penetration","Two penetrations at once."],[54,"Anal fisting","A whole hand in the anus."]]},
   { id:"restrictive", name:"Restrictive", roles:R.bind, pair:"swap", items:[
-    [55,"Gag","Something in or over the mouth."],[56,"Collar"],[57,"Leash","A lead clipped to a collar."],[58,"Rope bondage"],[59,"Mitts","Padded mittens that stop the hands from grabbing."],
-    [60,"Cufflings","Cuffs on wrists or ankles."],[61,"Wall / cross mounting"],[62,"Stockades","A frame that locks the head and hands."],[63,"Chastity gear"],
+    [55,"Gag","Something in or over the mouth."],[56,"Collar"],[57,"Leash","A lead clipped to a collar."],[58,"Rope bondage","Tying someone up with rope."],[59,"Mitts","Padded mittens that stop the hands from grabbing."],
+    [60,"Cufflings","Cuffs on wrists or ankles."],[61,"Wall / cross mounting","Being fixed to a wall or an X-shaped cross."],[62,"Stockades","A frame that locks the head and hands."],[63,"Chastity gear","A locked device that stops touching or arousal."],
     [64,"Encasement","Fully wrapped or enclosed, e.g. in latex or a sleep sack."],[65,"Blindfolds"],[66,"Sensory deprivation","Blocking sight, hearing or touch."]]},
   { id:"toys", name:"Toys", roles:R.toys, pair:"swap", items:[
-    [67,"Dildos"],[68,"Plugs"],[69,"Vibrators","Small handheld or wearable vibes."],[70,"Magic wands","Large wand-style massagers."],[71,"Sybians","A saddle-style riding vibrator."],[72,"Sex machines"]]},
+    [67,"Dildos"],[68,"Plugs"],[69,"Vibrators","Small handheld or wearable vibes."],[70,"Magic wands","Large wand-style massagers."],[71,"Sybians","A saddle-style riding vibrator."],[72,"Sex machines","Motorised machines that thrust a toy."]]},
   { id:"domination", name:"Domination", roles:R.dom, pair:"swap", items:[
-    [73,"Dominant / Submissive"],[74,"Domestic servitude"],[75,"Slavery","Total-power-exchange roleplay."],[76,"DD/lg, MD/lb","Caregiver and little roleplay between adults."],[77,"Discipline"],
-    [78,"Begging"],[79,"Forced orgasm"],[80,"Orgasm control"],[81,"Orgasm denial"]]},
+    [73,"Dominant / Submissive","One partner takes control, the other gives it up."],[74,"Domestic servitude","Serving through chores, as part of a power dynamic."],[75,"Slavery","Total-power-exchange roleplay."],[76,"DD/lg, MD/lb","Caregiver and little roleplay between adults."],[77,"Discipline","Rules, and agreed punishments for breaking them."],
+    [78,"Begging"],[79,"Forced orgasm","Being made to orgasm, often again and again."],[80,"Orgasm control","One partner decides when the other may orgasm."],[81,"Orgasm denial","Being kept from orgasm, sometimes for a long time."]]},
   { id:"scenarios", name:"Scenarios", roles:R.scen, pair:"swap", items:[
-    [82,"Glory hole","Sex through a hole in a wall, faces unseen."],[83,"Humiliation"],[84,"Exhibitionism"],[85,"Voyeurism"],[86,"Medical"],
-    [87,"Pet play (soft)"],[88,"Pet play (hard)"],[89,"Human furniture"],[90,"Human auctioning / appraisal"],[91,"Slave training"],
-    [92,"Interrogation"],[93,"Gangbang"],[94,"Kidnapping","Agreed abduction roleplay."],[95,"Sleep play"],[96,"Hypnotism"],
-    [97,"Unaware / Freeuse"],[98,"Fake public use"],[99,"Practical sex ed"]]},
+    [82,"Glory hole","Sex through a hole in a wall, faces unseen."],[83,"Humiliation","Being embarrassed or degraded, by agreement."],[84,"Exhibitionism","Being watched while being sexual."],[85,"Voyeurism","Watching others be sexual, with their consent."],[86,"Medical","Doctor or nurse roleplay, exams and instruments."],
+    [87,"Pet play (soft)","Playful animal roleplay: ears, tails, being petted."],[88,"Pet play (hard)","Strict animal roleplay: training, cages, bowls."],[89,"Human furniture","Being used as a table, chair or footrest."],[90,"Human auctioning / appraisal","Being inspected, rated or \u201csold\u201d in roleplay."],[91,"Slave training","Roleplay of being trained to obey."],
+    [92,"Interrogation","Roleplay of being questioned under pressure."],[93,"Gangbang","One person with several partners in turn."],[94,"Kidnapping","Agreed abduction roleplay."],[95,"Sleep play","Sexual touch while asleep, agreed beforehand."],[96,"Hypnotism","Erotic hypnosis or trance roleplay."],
+    [97,"Unaware / Freeuse","Open to sex at any time without asking first, agreed beforehand."],[98,"Fake public use","Acting out public sex in a private setting."],[99,"Practical sex ed","Teaching or learning hands-on, between adults."]]},
   { id:"taboo", name:"Taboo scenarios", roles:R.tabu, pair:"same", items:[
     [100,"Incest","Family roleplay between unrelated adults."],[101,"Ageplay","Adults roleplaying different ages."],[102,"Non-con / rapeplay","Consensual non-consent roleplay."],
-    [103,"Necrophilia","Playing dead, roleplay only."],[104,"Nazi / War symbolism"],[105,"Cheating"],[106,"Real public use"]]},
+    [103,"Necrophilia","Playing dead, roleplay only."],[104,"Nazi / War symbolism","Uniforms or symbols from war, in roleplay."],[105,"Cheating","Roleplay or agreed play framed as an affair."],[106,"Real public use","Sexual activity in real public places."]]},
   { id:"surrealism", name:"Surrealism", roles:R.surr, pair:"same", items:[
-    [107,"Futanari","Characters with both sets of genitals."],[108,"Furry"],[109,"Transformation","Changing body or species in a fantasy."],[110,"Tentacles"],[111,"Monster / Beast"],[112,"Alien"]]},
+    [107,"Futanari","Characters with both sets of genitals."],[108,"Furry","Animal characters with human traits, or fursuits."],[109,"Transformation","Changing body or species in a fantasy."],[110,"Tentacles","Fantasy creatures with tentacles."],[111,"Monster / Beast","Fantasy monsters or creatures."],[112,"Alien"]]},
   { id:"fluids", name:"Fluids", roles:null, items:[
-    [113,"Blood"],[114,"Watersports"],[115,"Scat"],[116,"Cum play"]]},
+    [113,"Blood","Blood as part of play."],[114,"Watersports","Play involving urine."],[115,"Scat","Play involving feces."],[116,"Cum play","Playing with semen on the body."]]},
   { id:"touch", name:"Touch & stimulation", roles:R.touch, pair:"swap", items:[
-    [117,"Cock / Pussy worship"],[118,"Ass worship"],[119,"Foot play"],[120,"Tickling"],[121,"Sensation play"],[122,"Electro stimulation"],[123,"Breath play"]]},
+    [117,"Cock / Pussy worship","Lavishing adoring attention on the genitals."],[118,"Ass worship","Lavishing adoring attention on the butt."],[119,"Foot play","Kissing, licking or massaging feet."],[120,"Tickling"],[121,"Sensation play","Contrasting feelings: ice, feathers, wax, textures."],[122,"Electro stimulation","Mild electric current from devices made for play."],[123,"Breath play","Restricting breathing, e.g. choking. Carries real risk."]]},
   { id:"pain", name:"Pain", roles:R.give, pair:"swap", items:[
-    [124,"Light pain"],[125,"Heavy pain"],[126,"Hickies"],[127,"Nipple clamps"],[128,"Clothes pins / ZipStrips"],[129,"Body slapping"],
-    [130,"Facial slapping"],[131,"Spanking"],[132,"Caning"],[133,"Flogging"],[134,"Beatings"],[135,"Whips"],[136,"Paddles"],
-    [137,"Cock / Pussy slapping"],[138,"Cock / Pussy torture"],[139,"Breast torture"],[140,"Hot wax"],[141,"Scratching"],[142,"Biting"],
-    [143,"Burning"],[144,"Cutting"],[145,"Sounding","Inserting a smooth rod into the urethra."],[146,"Bruising (short-lasting)"],[147,"Markings (long-lasting)"]]},
+    [124,"Light pain"],[125,"Heavy pain"],[126,"Hickies","Sucking the skin to leave a mark."],[127,"Nipple clamps","Clamps that pinch the nipples."],[128,"Clothes pins / ZipStrips","Pegs clipped on the skin, sometimes pulled off at once."],[129,"Body slapping"],
+    [130,"Facial slapping","Slaps on the face."],[131,"Spanking"],[132,"Caning","Strikes with a thin, flexible cane."],[133,"Flogging","Strikes with a many-tailed whip."],[134,"Beatings","Heavier, sustained hitting."],[135,"Whips"],[136,"Paddles"],
+    [137,"Cock / Pussy slapping"],[138,"Cock / Pussy torture","Intense pain play on the genitals."],[139,"Breast torture","Pain play on the breasts or chest."],[140,"Hot wax","Dripping warm candle wax on the skin."],[141,"Scratching"],[142,"Biting"],
+    [143,"Burning","Heat or flame on the skin."],[144,"Cutting","Shallow cuts on the skin."],[145,"Sounding","Inserting a smooth rod into the urethra."],[146,"Bruising (short-lasting)"],[147,"Markings (long-lasting)"]]},
 ];
+
+/* Body fit: some role slots only make sense for one body. [role 1 needs, role 2 needs]; null = anyone.
+   With R.give, role 1 is Giving ("you do it") and role 2 is Receiving ("it's done to you"). */
+const NEEDS = {
+  25:[null,"pole"], 26:[null,"pole"], 27:[null,"pole"], 28:["pole",null],
+  29:[null,"hole"], 36:["pole",null], 38:["pole",null], 39:[null,"hole"],
+};
+const BODY = { pole:"Pole", hole:"Hole" };
 
 const ANS = {
   3:{ label:"Love it", stamp:"Love it", key:"love" },
@@ -502,12 +521,18 @@ for (const c of CATS) {
   }
 }
 const TOTAL = SLOTS.size;
+/* does this slot fit the body picked on the intro? (no pick = show everything) */
+const fits = s => { const d = SLOTS.get(s), n = NEEDS[d.id] && NEEDS[d.id][d.ri]; return !n || !S.body || n === S.body; };
+const mySlots = cat => CAT_SLOTS[cat].filter(fits);
+const myTotal = () => [...SLOTS.keys()].filter(fits).length;
+/* my answers, minus any that no longer fit (kept in storage in case the pick changes back) */
+const myAns = () => Object.fromEntries(Object.entries(S.answers).filter(([s]) => fits(+s)));
 
 /* ============================================================
    STATE (localStorage)
    ============================================================ */
 const KEY = "intoit:v1";
-const fresh = () => ({ v:1, name:"", adult:false, answers:{}, cats:CATS.map(c => c.id), queue:[], pos:0, hist:[] });
+const fresh = () => ({ v:1, name:"", body:"", adult:false, answers:{}, cats:CATS.map(c => c.id), queue:[], pos:0, hist:[] });
 let S = fresh();
 try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.v === 1) S = Object.assign(fresh(), raw); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -538,7 +563,7 @@ function shareUrl() {
   u.hash = "";
   const p = new URLSearchParams();
   if (S.name) p.set("n", S.name);
-  p.set("s", encode(S.answers));
+  p.set("s", encode(myAns()));
   return u.toString().replace(/#$/, "") + "#" + p.toString();
 }
 
@@ -592,9 +617,10 @@ const slotLabel = s => { const d = SLOTS.get(s); return d.role ? `${d.label} · 
 function renderIntro() {
   $("#name").value = S.name;
   $("#adult").checked = S.adult;
+  document.querySelectorAll("#body button").forEach(b => b.setAttribute("aria-pressed", b.dataset.body === S.body));
   $("#chips").innerHTML = CATS.map(c =>
-    `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${esc(c.name)} <small>${CAT_SLOTS[c.id].length}</small></button>`).join("");
-  const n = answeredCount(S.answers);
+    `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${esc(c.name)} <small>${mySlots(c.id).length}</small></button>`).join("");
+  const n = answeredCount(myAns());
   const left = S.queue.length - S.pos;
   $("#resumeRow").hidden = n === 0;
   $("#start").textContent = n > 0 && left > 0 ? `Continue · ${left} left` : n > 0 ? "Answer the rest" : "Start swiping";
@@ -611,9 +637,15 @@ $("#chips").addEventListener("click", e => {
 });
 $("#allcats").onclick = () => { S.cats = S.cats.length === CATS.length ? [] : CATS.map(c => c.id); S.queue = []; S.pos = 0; save(); renderIntro(); };
 $("#name").addEventListener("input", e => { S.name = e.target.value.trim().slice(0, 30); save(); });
+$("#body").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.body === S.body) return;
+  S.body = b.dataset.body; S.queue = []; S.pos = 0; S.hist = [];
+  save(); renderIntro();
+});
 $("#adult").addEventListener("change", e => { S.adult = e.target.checked; save(); });
 $("#start").onclick = () => {
   const err = $("#goerr");
+  if (!S.body) { err.textContent = "Pick pole or hole first."; err.hidden = false; return; }
   if (!S.adult) { err.textContent = "Please confirm you're 18 or older first."; err.hidden = false; return; }
   if (!S.cats.length) { err.textContent = "Pick at least one category to cover."; err.hidden = false; return; }
   if (S.pos >= S.queue.length) buildQueue();
@@ -623,12 +655,12 @@ $("#start").onclick = () => {
 $("#toResults").onclick = () => renderResults();
 $("#restart").onclick = () => {
   if (!confirm("Clear all your answers and start over? This can't be undone.")) return;
-  const keepName = S.name, keepAdult = S.adult;
-  S = fresh(); S.name = keepName; S.adult = keepAdult; save(); renderIntro();
+  const keepName = S.name, keepAdult = S.adult, keepBody = S.body;
+  S = fresh(); S.name = keepName; S.adult = keepAdult; S.body = keepBody; save(); renderIntro();
 };
 function buildQueue() {
   S.queue = [];
-  for (const c of CATS) if (S.cats.includes(c.id)) for (const s of CAT_SLOTS[c.id]) if (!S.answers[s]) S.queue.push(s);
+  for (const c of CATS) if (S.cats.includes(c.id)) for (const s of mySlots(c.id)) if (!S.answers[s]) S.queue.push(s);
   S.pos = 0; S.hist = []; save();
 }
 
@@ -856,15 +888,19 @@ function byCategoryHtml(ans, editable) {
   return CATS.map(c => `<section class="catblock">
     <h2 class="display">${esc(c.name)}</h2>
     <div class="rows">${c.items.map(([id, label]) => {
-      const roles = c.roles || [null];
+      const all = c.roles || [null];
+      /* [role, roleIndex] pairs; on my own sheet, only the roles that fit my body */
+      const roles = all.map((r, ri) => [r, ri]).filter(([r, ri]) => !editable || fits(id * 2 + ri));
+      if (!roles.length) return "";
+      const only = roles.length < all.length ? roles[0][0] : null;
       const key = c.id + id;
       const open = editable && openRow === key;
       return `<div class="row">
         <${editable ? `button type="button" aria-expanded="${open}"` : "div"} class="top" data-row="${key}">
-          <span class="nm">${esc(label)}</span>
-          <span class="minis">${roles.map((r, ri) => `${r && roles.length > 1 ? `<span class="sr">${esc(r[0])}:</span>` : ""}${mini(ans[id * 2 + ri])}`).join("")}</span>
+          <span class="nm">${esc(label)}${only ? ` <em class="only">${esc(only[0].toLowerCase())}</em>` : ""}</span>
+          <span class="minis">${roles.map(([r, ri]) => `${r && roles.length > 1 ? `<span class="sr">${esc(r[0])}:</span>` : ""}${mini(ans[id * 2 + ri])}`).join("")}</span>
         </${editable ? "button" : "div"}>
-        ${open ? `<div class="editor">${roles.map((r, ri) => { const s = id * 2 + ri;
+        ${open ? `<div class="editor">${roles.map(([r, ri]) => { const s = id * 2 + ri;
           return `<div>${r ? `<div class="rl">${esc(r[0])} · ${esc(r[1])}</div>` : ""}<div class="opts">${ORDER.map(a =>
             `<button type="button" class="a-${a}" data-set="${s}" data-a="${a}" aria-pressed="${ans[s] === a}">${a === 4 ? "If they want" : ANS[a].label}</button>`).join("")}</div></div>`; }).join("")}</div>` : ""}
       </div>`; }).join("")}</div>
@@ -874,8 +910,9 @@ function byCategoryHtml(ans, editable) {
 function renderResults() {
   shared = null;
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-  const n = answeredCount(S.answers);
-  const left = TOTAL - n;
+  const mine = myAns();
+  const n = answeredCount(mine);
+  const left = myTotal() - n;
   const r = $("#results");
   r.innerHTML = `
     <div class="rtop">
@@ -885,9 +922,9 @@ function renderResults() {
     </div>
     <header class="rhead">
       <h1 class="display">${ov((S.name ? esc(S.name) + "'s" : "Your") + " sheet")}</h1>
-      <p>${n} of ${TOTAL} answered.${n ? " Tap any item under “By category” to change it." : ""}</p>
+      <p>${n} of ${myTotal()} answered.${n ? " Tap any item under “By category” to change it." : ""}</p>
     </header>
-    ${n ? tallyHtml(S.answers) : ""}
+    ${n ? tallyHtml(mine) : ""}
     <div class="actions">
       ${n ? `<button class="btn primary" id="shareImg" type="button">${icon("share")}Share image</button>
       <button class="btn" id="copyLink" type="button">${icon("link")}Copy link</button>` : ""}
@@ -897,7 +934,7 @@ function renderResults() {
       <button role="tab" data-v="answer" aria-selected="${view === "answer"}">By answer</button>
       <button role="tab" data-v="category" aria-selected="${view === "category"}">By category</button>
     </div>
-    <div id="rbody">${view === "answer" ? catMixHtml(S.answers) + byAnswerHtml(S.answers) : byCategoryHtml(S.answers, true)}</div>`
+    <div id="rbody">${view === "answer" ? catMixHtml(mine) + byAnswerHtml(mine) : byCategoryHtml(mine, true)}</div>`
     : `<div class="note"><p>No answers yet. Swipe a few cards and your sheet fills in here.</p></div>`}
     <p class="foot">Answers live only in this browser. The link and image carry a copy of them; anyone you send them to can see them.</p>`;
   show("results");
@@ -911,7 +948,7 @@ function renderResults() {
     if (!S.adult) { renderIntro(); return; }
     startDeck();
   };
-  if ($("#shareImg")) $("#shareImg").onclick = () => shareImage(S.answers, S.name);
+  if ($("#shareImg")) $("#shareImg").onclick = () => shareImage(myAns(), S.name);
   if ($("#copyLink")) $("#copyLink").onclick = copyLink;
   r.querySelectorAll(".seg button").forEach(b => b.onclick = () => { view = b.dataset.v; renderResults(); });
   r.onclick = e => {
@@ -941,7 +978,7 @@ async function copyLink() {
 function renderShared(ans, name) {
   shared = { ans, name };
   const who = name || "Your partner";
-  const mine = answeredCount(S.answers) > 0;
+  const mine = answeredCount(myAns()) > 0;
   const r = $("#results");
   r.innerHTML = `
     <div class="rtop"><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>${themeBtn()}</div>
@@ -974,7 +1011,7 @@ function renderCompare(theirs, name) {
     roles.forEach((r, ri) => {
       const mineS = id * 2 + ri;
       const theirS = c.roles && c.pair === "swap" ? id * 2 + (1 - ri) : mineS;
-      const m = S.answers[mineS], t = theirs[theirS];
+      const m = fits(mineS) ? S.answers[mineS] : 0, t = theirs[theirS];
       if (!m || !t || m === 1 || t === 1) return;
       const how = r ? (c.pair === "swap" ? `You: ${r[0].toLowerCase()} · ${who}: ${roles[1 - ri][0].toLowerCase()}` : `Both: ${r[0].toLowerCase()}`) : "";
       const entry = { label, how, m, t };
