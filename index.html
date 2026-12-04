@@ -203,6 +203,21 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .group .g-2{color:var(--blue)}
 .group .g-4{color:var(--blue-d);-webkit-text-stroke:0}
 .group .g-1{color:var(--ink)}
+details.group summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:44px}
+details.group summary::-webkit-details-marker{display:none}
+details.group summary svg{color:var(--blue);width:24px;height:24px;transition:transform .25s var(--ease)}
+details.group[open] summary svg{transform:rotate(180deg)}
+details.group:not([open]){padding-bottom:6px}
+.catgroup{margin-top:14px}
+.catgroup h3{color:var(--blue);font-weight:400}
+.catgroup .taglist{margin-top:6px}
+.mix{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+.mix h2{font-size:22px;color:var(--blue)}
+.mixrows{display:flex;flex-direction:column;gap:7px}
+.mixrow{display:grid;grid-template-columns:minmax(0,9.5rem) 1fr;align-items:center;gap:12px}
+.mixname{font-size:14px;font-weight:600;line-height:1.2}
+.mixbar{display:flex;height:18px;border:2px solid var(--blue);background:var(--sheet)}
+.mixbar i + i{border-left:2px solid var(--blue)}
 .taglist{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .tag{border:2px solid var(--blue);padding:5px 9px;font-size:15px;font-weight:500;line-height:1.3;background:var(--sheet)}
 .tag em{font-style:normal;color:var(--ink-2);font-size:13px}
@@ -307,7 +322,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
     </div>
   </div>
 
-  <p class="fine">Your answers stay on this device. Nothing is sent anywhere unless you share it. Inspired by <a href="https://kinksheet.com" rel="noopener" target="_blank">KinkSheet</a> and Sex Lists by Terry Blas and Erika Moen.</p>
+  <p class="fine">Your answers stay on this device. Nothing is sent anywhere unless you share it.</p>
 </main>
 
 <!-- DECK -->
@@ -726,15 +741,47 @@ function tallyHtml(ans) {
     <div class="legend">${ORDER.map(a => `<div><span class="sw a-${a}"></span>${ANS[a].label}<b>${c[a]}</b></div>`).join("")}</div>
   </div>`;
 }
+/* One answer, grouped by category. Both roles with the same answer collapse into one entry ("both"). */
+function groupByCat(ans, a) {
+  const out = [];
+  for (const c of CATS) {
+    const entries = [];
+    for (const [id, label] of c.items) {
+      const roles = c.roles || [null];
+      const hit = roles.map((r, ri) => ans[id * 2 + ri] === a);
+      if (!hit.some(Boolean)) continue;
+      const role = !c.roles ? "" : hit.every(Boolean) ? "both" : c.roles[hit.indexOf(true)][0].toLowerCase();
+      entries.push({ label, role });
+    }
+    if (entries.length) out.push({ cat:c, entries });
+  }
+  return out;
+}
+function catMixHtml(ans) {
+  const rows = CATS.map(c => {
+    const n = { 1:0, 2:0, 3:0, 4:0 };
+    for (const s of CAT_SLOTS[c.id]) if (ans[s]) n[ans[s]]++;
+    const done = n[1] + n[2] + n[3] + n[4];
+    if (!done) return "";
+    return `<div class="mixrow">
+      <span class="mixname">${esc(c.name)}</span>
+      <span class="mixbar" role="img" aria-label="${esc(c.name)}: ${ORDER.map(a => `${ANS[a].label} ${n[a]}`).join(", ")}">${ORDER.map(a => n[a] ? `<i class="a-${a}" style="flex-grow:${n[a]}"></i>` : "").join("")}</span>
+    </div>`;
+  }).join("");
+  return rows ? `<section class="mix"><h2 class="display">Category mix</h2><div class="mixrows">${rows}</div></section>` : "";
+}
+const RESULT_ORDER = [3, 4, 2, 1];
 function byAnswerHtml(ans) {
-  return ORDER.map(a => {
-    const list = [...SLOTS.keys()].filter(s => ans[s] === a);
-    return `<section class="group">
-      <h2 class="display"><span class="g-${a}">${a === 3 ? ov(ANS[a].label) : ANS[a].label}</span><small>${list.length}</small></h2>
-      ${list.length ? `<div class="taglist">${list.map(s => { const d = SLOTS.get(s);
-        return `<span class="tag ${a === 3 || a === 2 ? "a-" + a : ""}">${esc(d.label)}${d.role ? ` <em>${esc(d.role[0].toLowerCase())}</em>` : ""}</span>`; }).join("")}</div>`
+  return RESULT_ORDER.map(a => {
+    const groups = groupByCat(ans, a);
+    const count = [...SLOTS.keys()].filter(s => ans[s] === a).length;
+    const open = a === 3 || a === 4;
+    return `<details class="group"${open ? " open" : ""}>
+      <summary><h2 class="display"><span class="g-${a}">${a === 3 ? ov(ANS[a].label) : ANS[a].label}</span><small>${count}</small></h2>${icon("down")}</summary>
+      ${groups.length ? groups.map(g => `<div class="catgroup"><h3 class="caps">${esc(g.cat.name)}</h3><div class="taglist">${g.entries.map(e =>
+        `<span class="tag ${a === 3 || a === 2 ? "a-" + a : ""}">${esc(e.label)}${e.role ? ` <em>${esc(e.role)}</em>` : ""}</span>`).join("")}</div></div>`).join("")
         : `<p class="empty">Nothing here yet.</p>`}
-    </section>`;
+    </details>`;
   }).join("");
 }
 function mini(a) { return a ? `<span class="mini a-${a}">${a === 4 ? "If they want" : ANS[a].label}</span>` : `<span class="mini a-0">—</span>`; }
@@ -782,7 +829,7 @@ function renderResults() {
       <button role="tab" data-v="answer" aria-selected="${view === "answer"}">By answer</button>
       <button role="tab" data-v="category" aria-selected="${view === "category"}">By category</button>
     </div>
-    <div id="rbody">${view === "answer" ? byAnswerHtml(S.answers) : byCategoryHtml(S.answers, true)}</div>`
+    <div id="rbody">${view === "answer" ? catMixHtml(S.answers) + byAnswerHtml(S.answers) : byCategoryHtml(S.answers, true)}</div>`
     : `<div class="note"><p>No answers yet. Swipe a few cards and your sheet fills in here.</p></div>`}
     <p class="foot">Answers live only in this browser. The link and image carry a copy of them; anyone you send them to can see them.</p>`;
   show("results");
@@ -843,7 +890,7 @@ function renderShared(ans, name) {
       <button role="tab" data-v="answer" aria-selected="${view === "answer"}">By answer</button>
       <button role="tab" data-v="category" aria-selected="${view === "category"}">By category</button>
     </div>
-    <div>${view === "answer" ? byAnswerHtml(ans) : byCategoryHtml(ans, false)}</div>`;
+    <div>${view === "answer" ? catMixHtml(ans) + byAnswerHtml(ans) : byCategoryHtml(ans, false)}</div>`;
   show("results");
   r.onclick = null;
   r.querySelectorAll(".seg button").forEach(b => b.onclick = () => { view = b.dataset.v; renderShared(ans, name); });
@@ -895,67 +942,89 @@ function renderCompare(theirs, name) {
 async function shareImage(ans, name) {
   toast("Printing your sheet…");
   try { await Promise.all([document.fonts.load('80px "Archivo Black"'), document.fonts.load('600 28px "Work Sans"')]); } catch (e) {}
-  const W = 1080, P = 70, COLW = (W - P * 2 - 40) / 2, LH = 42;
-  const groups = ORDER.map(a => ({ a, list:[...SLOTS.keys()].filter(s => ans[s] === a).map(slotLabel) }));
+  // Widescreen sheet: one column per positive answer, each grouped by category. "No" is left out.
+  const W = 1920, P = 80, GAP = 56, HEAD = 230;
+  const cols = [3, 2, 4].map(a => ({ a, groups:groupByCat(ans, a), count:[...SLOTS.keys()].filter(s => ans[s] === a).length })).filter(c => c.count);
+  if (!cols.length) { toast("Answer a few cards with Love it, Yes or If my partner wants first."); return; }
   const cv = document.createElement("canvas");
   const ctx = cv.getContext("2d");
-  ctx.font = '500 27px "Work Sans"';
-  const wrap = t => { // returns lines for a column
-    const out = []; let line = "";
-    for (const w of t.split(" ")) { const tryL = line ? line + " " + w : w; if (ctx.measureText(tryL).width > COLW - 10 && line) { out.push(line); line = w; } else line = tryL; }
-    out.push(line); return out;
-  };
-  // measure
-  let H = P + 250;
-  for (const g of groups) {
-    if (!g.list.length) continue;
-    H += 110;
-    const cols = [0, 0];
-    g.list.forEach((t, i) => { cols[i % 2] += wrap(t).length * LH + 6; });
-    H += Math.max(...cols) + 30;
+  const F_ITEM = '500 27px "Work Sans"', F_ROLE = '500 21px "Work Sans"', F_CAT = '21px "Archivo Black"';
+  const LH = 38, SEP = "  ·  ";
+  // column widths follow how much text each column holds
+  const weight = cols.map(c => c.groups.reduce((n, g) => n + g.entries.reduce((m, e) => m + e.label.length + 6, 0) + 14, 0));
+  const totalW = W - P * 2 - GAP * (cols.length - 1);
+  const sumW = weight.reduce((a, b) => a + b, 0);
+  let widths = weight.map(w => Math.max(440, totalW * w / sumW));
+  const k = totalW / widths.reduce((a, b) => a + b, 0); widths = widths.map(w => w * k);
+  // lay out each column: returns draw ops and height
+  function layout(col, cw) {
+    const ops = []; let y = 0;
+    ops.push({ t:"label", y }); y += 92;
+    for (const g of col.groups) {
+      ops.push({ t:"cat", y, text:g.cat.name.toUpperCase() }); y += 34;
+      let x = 0, lineY = y;
+      g.entries.forEach((e, i) => {
+        ctx.font = F_ITEM; const lw = ctx.measureText(e.label).width;
+        ctx.font = F_ROLE; const rw = e.role ? ctx.measureText(" " + e.role).width : 0;
+        ctx.font = F_ITEM; const sw = i ? ctx.measureText(SEP).width : 0;
+        if (x + sw + lw + rw > cw && x > 0) { x = 0; lineY += LH; }
+        else if (i) { ops.push({ t:"sep", x, y:lineY }); x += sw; }
+        ops.push({ t:"item", x, y:lineY, label:e.label, role:e.role, lw });
+        x += lw + rw;
+      });
+      y = lineY + LH + 18;
+    }
+    return { ops, h:y };
   }
-  H += 110;
+  const laid = cols.map((c, i) => layout(c, widths[i]));
+  const H = HEAD + Math.max(...laid.map(l => l.h)) + 120;
   cv.width = W; cv.height = H;
-  // paper + halftone
+  // paper + halftone corner
   ctx.fillStyle = "#f4efe6"; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "rgba(255,72,176,.55)";
-  for (let y = 0; y < 300; y += 14) for (let x = W - 420; x < W; x += 14) {
-    const k = Math.max(0, 1 - Math.hypot(W - x, y) / 420); if (k > .05) { ctx.beginPath(); ctx.arc(x, y, 4.2 * k, 0, 7); ctx.fill(); }
+  for (let y = 0; y < 320; y += 14) for (let x = W - 640; x < W; x += 14) {
+    const kk = Math.max(0, 1 - Math.hypot(W - x, y) / 560); if (kk > .05) { ctx.beginPath(); ctx.arc(x, y, 4.4 * kk, 0, 7); ctx.fill(); }
   }
-  // title with misregistration
+  // masthead: pink over an offset blue pass
   ctx.textBaseline = "alphabetic";
-  ctx.font = '150px "Archivo Black"';
-  ctx.fillStyle = "#0078bf"; ctx.fillText("INTO IT?", P + 6, P + 140);
-  ctx.fillStyle = "#e0207f"; ctx.fillText("INTO IT?", P, P + 134);
-  ctx.font = '600 34px "Work Sans"'; ctx.fillStyle = "#1d1a2e";
-  ctx.fillText(name ? `${name}'s sheet` : "My sheet", P, P + 200);
-  let y = P + 250;
-  const ink = { 3:["#ff48b0","#1d1a2e"], 2:["#0078bf","#fffdf9"], 4:["#ffd3ea","#005f99"], 1:["#fffdf9","#1d1a2e"] };
-  for (const g of groups) {
-    if (!g.list.length) continue;
-    ctx.fillStyle = "#0078bf"; ctx.fillRect(P, y, W - P * 2, 4);
-    y += 22;
-    const label = ANS[g.a].label.toUpperCase() + "  " + g.list.length;
-    ctx.font = '44px "Archivo Black"';
-    const tw = ctx.measureText(label).width + 32;
-    ctx.fillStyle = ink[g.a][0]; ctx.fillRect(P, y, tw, 64);
-    if (g.a === 4) { ctx.fillStyle = "rgba(255,72,176,.6)"; for (let dy = 6; dy < 64; dy += 9) for (let dx = 6; dx < tw; dx += 9) { ctx.beginPath(); ctx.arc(P + dx, y + dy, 1.8, 0, 7); ctx.fill(); } }
-    ctx.strokeStyle = "#0078bf"; ctx.lineWidth = 4; ctx.strokeRect(P, y, tw, 64);
-    ctx.fillStyle = ink[g.a][1]; ctx.fillText(label, P + 16, y + 49);
-    y += 88;
-    ctx.font = '500 27px "Work Sans"'; ctx.fillStyle = "#1d1a2e";
-    const cy = [y, y];
-    g.list.forEach((t, i) => {
-      const c = i % 2, x = P + c * (COLW + 40);
-      ctx.fillStyle = g.a === 1 ? "#4a4560" : "#1d1a2e";
-      for (const ln of wrap(t)) { ctx.fillText(ln, x, cy[c] + 30); cy[c] += LH; }
-      cy[c] += 6;
-    });
-    y = Math.max(...cy) + 30;
-  }
-  ctx.fillStyle = "#0078bf"; ctx.fillRect(P, y, W - P * 2, 4);
+  ctx.font = '112px "Archivo Black"';
+  ctx.fillStyle = "#0078bf"; ctx.fillText("INTO IT?", P + 5, P + 104);
+  ctx.fillStyle = "#e0207f"; ctx.fillText("INTO IT?", P, P + 99);
+  const titleW = ctx.measureText("INTO IT?").width;
+  ctx.font = '600 36px "Work Sans"'; ctx.fillStyle = "#1d1a2e";
+  ctx.fillText(name ? `${name}'s sheet` : "My sheet", P + titleW + 40, P + 99);
+  ctx.fillStyle = "#0078bf"; ctx.fillRect(P, HEAD - 40, W - P * 2, 4);
+  // columns
+  const ink = { 3:["#ff48b0","#1d1a2e"], 2:["#0078bf","#fffdf9"], 4:["#ffd3ea","#005f99"] };
+  let cx = P;
+  cols.forEach((c, i) => {
+    const cw = widths[i], top = HEAD;
+    for (const op of laid[i].ops) {
+      const y = top + op.y;
+      if (op.t === "label") {
+        const label = ANS[c.a].label.toUpperCase() + "  " + c.count;
+        let fs = 34; ctx.font = fs + 'px "Archivo Black"';
+        while (fs > 20 && ctx.measureText(label).width + 28 > cw) { fs -= 2; ctx.font = fs + 'px "Archivo Black"'; }
+        const tw = ctx.measureText(label).width + 28;
+        ctx.fillStyle = ink[c.a][0]; ctx.fillRect(cx, y, tw, 56);
+        if (c.a === 4) { ctx.fillStyle = "rgba(255,72,176,.55)"; for (let dy = 5; dy < 56; dy += 8) for (let dx = 5; dx < tw; dx += 8) { ctx.beginPath(); ctx.arc(cx + dx, y + dy, 1.6, 0, 7); ctx.fill(); } }
+        ctx.strokeStyle = "#0078bf"; ctx.lineWidth = 4; ctx.strokeRect(cx, y, tw, 56);
+        ctx.fillStyle = ink[c.a][1]; ctx.fillText(label, cx + 14, y + 28 + fs * .4);
+      } else if (op.t === "cat") {
+        ctx.font = F_CAT; ctx.fillStyle = "#0078bf"; ctx.fillText(op.text, cx, y + 20);
+      } else if (op.t === "sep") {
+        ctx.font = F_ITEM; ctx.fillStyle = "#e0207f"; ctx.fillText(SEP, cx + op.x, y + 28);
+      } else {
+        ctx.font = F_ITEM; ctx.fillStyle = "#1d1a2e"; ctx.fillText(op.label, cx + op.x, y + 28);
+        if (op.role) { ctx.font = F_ROLE; ctx.fillStyle = "#4a4560"; ctx.fillText(" " + op.role, cx + op.x + op.lw, y + 28); }
+      }
+    }
+    cx += cw + GAP;
+    if (i < cols.length - 1) { ctx.fillStyle = "rgba(0,120,191,.35)"; ctx.fillRect(cx - GAP / 2 - 1, HEAD, 2, H - HEAD - 120); }
+  });
+  ctx.fillStyle = "#0078bf"; ctx.fillRect(P, H - 90, W - P * 2, 4);
   ctx.font = '500 26px "Work Sans"'; ctx.fillStyle = "#4a4560";
-  ctx.fillText("Make your own: " + location.host + location.pathname.replace(/index\.html$/, ""), P, y + 56);
+  ctx.fillText("Make your own: " + location.host + location.pathname.replace(/index\.html$/, ""), P, H - 42);
 
   const blob = await new Promise(res => cv.toBlob(res, "image/png"));
   const file = new File([blob], "into-it-sheet.png", { type:"image/png" });

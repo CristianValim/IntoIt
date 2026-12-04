@@ -16,7 +16,7 @@ Adults (18+) exploring sexual preferences, alone or with a partner, mostly on th
 
 ## Product Purpose
 
-An interactive preferences questionnaire in the spirit of kinksheet.com. Each item is one card; the person swipes it into one of four answers:
+An interactive preferences questionnaire. Each item is one card; the person swipes it into one of four answers:
 
 - right: **Yes**
 - left: **No**
@@ -27,7 +27,7 @@ Success: someone gets through the list quickly on a phone, then shares a clear, 
 
 ## Positioning
 
-The original sheet is a dense grid of 4-dot radio rows. This product replaces it with one decision at a time, made by a swipe direction, so the long list feels light on mobile.
+Preference sheets are usually a dense grid of radio rows. This product uses one decision at a time, made by a swipe direction, so the long list feels light on mobile.
 
 ## Operating Context
 
@@ -39,13 +39,13 @@ The original sheet is a dense grid of 4-dot radio rows. This product replaces it
 ## Capabilities and Constraints
 
 - Interface language: English (whole site). Product name: English.
-- Content: the full kinksheet item list (16 categories), in English.
+- Content: 16 categories, 147 items, in English.
 - No backend, no accounts, no third-party upload. Hosting images on imgur-like services needs an API key; not done unless the user provides one.
 - 18+ confirmation before starting.
 
 ## Evidence on Hand
 
-Screenshots of kinksheet.com supplied by the user (category and item list). No testimonials, stats or claims exist; none may be invented.
+The category and item list supplied by the user. No testimonials, stats or claims exist; none may be invented.
 
 ## Product Principles
 

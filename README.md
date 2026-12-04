@@ -1,6 +1,6 @@
 # Into It?
 
-A swipe-card wishlist for what you're into, and what you're not, inspired by KinkSheet.
+A swipe-card wishlist for what you're into, and what you're not.
 
 - Swipe right: **Yes** · left: **No** · up: **Love it** · down: **If my partner wants**
 - Buttons and arrow keys work on desktop (Backspace/Z undoes, S skips).
