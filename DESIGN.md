@@ -196,11 +196,11 @@ A riso press loaded with two inks on off-white stock: one hot, one cool, and eve
 ### Primary
 - **Fluoro Pink** (fluoro-pink): the top ink. The top layer of display type, the halftone tone on cards, the "Love it" answer fill, the primary button, selection, focus ring, and the checked age box.
 - **Pink Deep** (pink-deep): pink as a readable text colour for display-weight words (the "Love it" edge hint, error copy, the stamp on "Love it"), and the caret.
-- **Pink Tint** (pink-tint): the paper colour of the "If my partner wants" answer, always under a pink dot screen.
+- **Pink Tint** (pink-tint): the paper colour of the "Curious" answer, always under a pink dot screen.
 
 ### Secondary
 - **Riso Blue** (riso-blue): the structural ink. Every rule, border, progress fill, chip, link and icon, the offset under-layer of display type, and the solid "Yes" answer.
-- **Blue Deep** (blue-deep): blue-button hover and the text on the "If my partner wants" ink.
+- **Blue Deep** (blue-deep): blue-button hover and the text on the "Curious" ink.
 - **Blue Tint** (blue-tint): secondary text inside solid blue tags.
 
 ### Neutral
@@ -216,7 +216,7 @@ The two cards stacked beneath the top card take faint ink-washed sheets (#fdf3f8
 
 **The Overprint Rule.** Translucent ink layers that sit over the page (drag tints, stamps) use `mix-blend-mode: multiply`, so they print into the paper and halftone instead of covering them. Display type does not multiply: its pink stays pink.
 
-**The Answer Ink Rule.** Each answer owns one ink and it is the same everywhere it appears (tabs, tally bar, legend swatches, tags, mini badges, the drag tint, the stamp, the share image): No = blue hatching on sheet with ink text; Yes = solid blue with sheet text; Love it = solid pink with ink text; If my partner wants = pink tint under a pink dot screen with blue-deep text.
+**The Answer Ink Rule.** Each answer owns one ink and it is the same everywhere it appears (tabs, tally bar, legend swatches, tags, mini badges, the drag tint, the stamp, the share image): No = blue hatching on sheet with ink text; Yes = solid blue with sheet text; Love it = solid pink with ink text; Curious = pink tint under a pink dot screen with blue-deep text.
 
 ## Typography
 
@@ -273,7 +273,7 @@ Printed slabs: heavy caps, a 3px blue frame, square.
 - **Icon button:** 44px square, blue icon, a 2px blue frame appears on hover.
 
 ### Answer Tabs (signature)
-The deck's fallback controls, one per answer, in answer order No, If they want, Love it, Yes.
+The deck's fallback controls, one per answer, in answer order No, Curious, Love it, Yes.
 - **Style:** four equal columns, 8px gap, 64px tall, 3px blue frame, 22px icon over a 12px caps label, each tab filled with its answer ink.
 - **Press:** 2px drop on `:active`.
 
@@ -291,7 +291,7 @@ The deck's fallback controls, one per answer, in answer order No, If they want, 
 - **Border:** 3px riso blue. **Shadow:** sheet lift.
 - **Internal Padding:** 16px 18px 20px.
 - **Anatomy:** a header strip (category name in blue caps left, page count right, 2px blue underline); a role badge (solid blue caps block) with a soft-ink role description; the item name overprinted at the bottom; an optional description on a translucent sheet backing.
-- **Drag:** as the card is dragged, a multiplied tint of the answer ink rises over the page, the matching edge hint lights while the others fade to 25%, and a rotated stamp (5px border in the answer's ink, dashed for "If my partner wants") prints the answer word, settling from 1.15 to 1.0 scale.
+- **Drag:** as the card is dragged, a multiplied tint of the answer ink rises over the page, the matching edge hint lights while the others fade to 25%, and a rotated stamp (5px border in the answer's ink, dashed for "Curious") prints the answer word, settling from 1.15 to 1.0 scale.
 - **Release:** stamped, then flies off in the swipe direction with a rotation (300ms swipe, 420ms button, accelerating curve). New cards drop in from 40px above with a -3° tilt. Reduced motion replaces the fly-off with a fade.
 
 ### Inputs / Fields
@@ -313,7 +313,7 @@ A 34px strip in a 3px blue frame, divided by 2px blue rules, each segment an ans
 - **Do** print every answer in its answer ink, identically on every surface (The Answer Ink Rule).
 - **Do** set display caps pink on top with a blue copy offset down-right behind it, scaling the offset with size.
 - **Do** frame containers with 3px riso blue rules and square corners.
-- **Do** make texture from dots, hatch and grain: the graded pink halftone on cards, dot screens for "If my partner wants", blue -45° hatching for "No".
+- **Do** make texture from dots, hatch and grain: the graded pink halftone on cards, dot screens for "Curious", blue -45° hatching for "No".
 - **Do** put small blue or pink text on Sheet rather than directly on Newsprint where possible; Sheet gives the inks more contrast.
 - **Do** keep motion short and physical with the house ease `cubic-bezier(.16,1,.3,1)`, no bounce, and collapse it under reduced motion.
 

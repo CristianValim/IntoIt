@@ -416,7 +416,7 @@ details.group:not([open]){padding-bottom:6px}
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5 4.2 12.8a4.9 4.9 0 0 1 7.8-5.9 4.9 4.9 0 0 1 7.8 5.9z"/></symbol>
-  <symbol id="i-maybe" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></symbol>
+  <symbol id="i-maybe" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
@@ -444,7 +444,7 @@ details.group:not([open]){padding-bottom:6px}
     <div class="d lt"><svg class="i"><use href="#i-left"/></svg>No</div>
     <div class="c" aria-hidden="true">One card<br>at a time</div>
     <div class="d rt">Yes<svg class="i"><use href="#i-right"/></svg></div>
-    <div class="d dn"><svg class="i"><use href="#i-down"/></svg>If my partner wants</div>
+    <div class="d dn"><svg class="i"><use href="#i-down"/></svg>Curious</div>
   </section>
 
   <div class="field">
@@ -489,7 +489,7 @@ details.group:not([open]){padding-bottom:6px}
     <div class="hint h-up" data-a="3"><svg class="i"><use href="#i-up"/></svg><span>Love it</span></div>
     <div class="hint h-lt" data-a="1"><span>No</span><svg class="i"><use href="#i-right"/></svg></div>
     <div class="hint h-rt" data-a="2"><span>Yes</span><svg class="i"><use href="#i-right"/></svg></div>
-    <div class="hint h-dn" data-a="4"><svg class="i"><use href="#i-down"/></svg><span>If my partner wants</span></div>
+    <div class="hint h-dn" data-a="4"><svg class="i"><use href="#i-down"/></svg><span>Curious</span></div>
     <div class="pile" id="pile"></div>
   </div>
   <div class="skiprow">
@@ -498,7 +498,7 @@ details.group:not([open]){padding-bottom:6px}
   </div>
   <div class="tabs" id="tabs" role="group" aria-label="Answer">
     <button class="tab a-1" data-a="1" type="button"><svg class="i"><use href="#i-x"/></svg><span>No</span></button>
-    <button class="tab a-4" data-a="4" type="button"><svg class="i"><use href="#i-maybe"/></svg><span>If they want</span></button>
+    <button class="tab a-4" data-a="4" type="button"><svg class="i"><use href="#i-maybe"/></svg><span>Curious</span></button>
     <button class="tab a-3" data-a="3" type="button"><svg class="i"><use href="#i-heart"/></svg><span>Love it</span></button>
     <button class="tab a-2" data-a="2" type="button"><svg class="i"><use href="#i-check"/></svg><span>Yes</span></button>
   </div>
@@ -547,7 +547,7 @@ details.group:not([open]){padding-bottom:6px}
   <div class="qtags demo" aria-hidden="true">
     <span class="qtag a-2">1 tap<em>Yes</em></span>
     <span class="qtag a-3">2 taps<em>Love it</em></span>
-    <span class="qtag a-4">3 taps<em>If they want</em></span>
+    <span class="qtag a-4">3 taps<em>Curious</em></span>
     <span class="qtag a-0">4 taps<em>Clear</em></span>
   </div>
   <p>Tags marked <b>+</b> ask who it's for first.</p>
@@ -694,7 +694,7 @@ const iamText = keys => IAM.filter(x => (keys || []).includes(x[0])).map(x => x[
 const ANS = {
   3:{ label:"Love it", stamp:"Love it", key:"love" },
   2:{ label:"Yes", stamp:"Yes", key:"yes" },
-  4:{ label:"If my partner wants", stamp:"If they want", key:"maybe" },
+  4:{ label:"Curious", stamp:"Curious", key:"maybe" },
   1:{ label:"No", stamp:"No", key:"no" },
 };
 const ORDER = [3,2,4,1];
@@ -912,13 +912,13 @@ $("#quick").onclick = () => {
 
 /* ============================================================
    QUICK PICK
-   One category per screen. Single items cycle on tap: nothing > Yes > Love it > If they want > nothing.
+   One category per screen. Single items cycle on tap: nothing > Yes > Love it > Curious > nothing.
    Two-role items open a small card with a row per role. Untouched items stay unanswered.
    ============================================================ */
 let pickI = 0, pickDesc = false;
 const pickCats = () => CATS.filter(c => S.cats.includes(c.id) && mySlots(c.id).length);
 const itemSlots = (c, id) => (c.roles ? [id * 2, id * 2 + 1] : [id * 2]).filter(fits);
-const SHORT = { 1:"No", 2:"Yes", 3:"Love it", 4:"If they want" };
+const SHORT = { 1:"No", 2:"Yes", 3:"Love it", 4:"Curious" };
 const CYCLE = { 0:2, 1:2, 2:3, 3:4, 4:0 };
 function beginPick() {
   if (!S.body) { askBody(beginPick); return; }
@@ -965,8 +965,8 @@ function renderPick() {
   $("#pickbar").style.width = ((pickI + 1) / cats.length * 100).toFixed(1) + "%";
   $("#pickTitle").className = "display ov"; $("#pickTitle").dataset.t = c.name; $("#pickTitle").textContent = c.name;
   $("#pickHow").textContent = c.roles
-    ? `Tap a single tag to cycle Yes, Love it, If they want. Tags marked + ask who: ${c.roles[0][0].toLowerCase()}, ${c.roles[1][0].toLowerCase()} or both. Blanks count as No.`
-    : "Tap what you're into. Tap again for Love it, then If they want, then clear. Blanks count as No.";
+    ? `Tap a single tag to cycle Yes, Love it, Curious. Tags marked + ask who: ${c.roles[0][0].toLowerCase()}, ${c.roles[1][0].toLowerCase()} or both. Blanks count as No.`
+    : "Tap what you're into. Tap again for Love it, then Curious, then clear. Blanks count as No.";
   $("#pickDesc").textContent = pickDesc ? "Hide descriptions" : "Show descriptions";
   $("#pickDesc").setAttribute("aria-pressed", pickDesc);
   $("#qtags").innerHTML = c.items.map(([id, label, desc]) => tagHtml(c, id, label, desc)).join("");
@@ -1018,7 +1018,7 @@ function renderItemRoles() {
   const { c, id } = itemOpen;
   $("#itemRoles").innerHTML = itemSlots(c, id).map(s => { const r = c.roles[SLOTS.get(s).ri];
     return `<div><div class="rl">${esc(r[0])} · ${esc(r[1])}</div><div class="opts">${ORDER.map(a =>
-      `<button type="button" class="a-${a}" data-set="${s}" data-a="${a}" aria-pressed="${S.answers[s] === a}">${a === 4 ? "If they want" : ANS[a].label}</button>`).join("")}</div></div>`; }).join("");
+      `<button type="button" class="a-${a}" data-set="${s}" data-a="${a}" aria-pressed="${S.answers[s] === a}">${a === 4 ? "Curious" : ANS[a].label}</button>`).join("")}</div></div>`; }).join("");
 }
 $("#itemRoles").addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
@@ -1061,7 +1061,7 @@ $("#resetyes").onclick = () => closeCard($("#resetdlg"), () => {
   toast("Cleared. Fresh sheet.");
 });
 /* Queue entries:
-   number      one slot, answered on the usual scale (No / Yes / Love it / If they want)
+   number      one slot, answered on the usual scale (No / Yes / Love it / Curious)
    "w<id>"     who card for a two-role item: left neither, right both, up role 1, down role 2
    "i<id>.<m>" how-much card for the roles picked on the who card (m: 1 = role 1, 2 = role 2, 3 = both)
    A who card only shows when both roles fit and neither is answered yet; otherwise the slots go one by one. */
@@ -1114,7 +1114,7 @@ function makeCard(q) {
 /* the four directions' words for the card on top */
 function dirWords(q) {
   if (isWho(q)) { const R = qCat(q).roles; return { 1:"Neither", 2:"Both", 3:R[0][0], 4:R[1][0] }; }
-  return { 1:"No", 2:"Yes", 3:"Love it", 4:"If my partner wants" };
+  return { 1:"No", 2:"Yes", 3:"Love it", 4:"Curious" };
 }
 function setMode(q) {
   const w = dirWords(q), who = isWho(q);
@@ -1122,7 +1122,7 @@ function setMode(q) {
   $("#tabs").classList.toggle("who", who);
   document.querySelectorAll(".tab").forEach(b => {
     const a = +b.dataset.a;
-    b.querySelector("span").textContent = !who && a === 4 ? "If they want" : w[a];
+    b.querySelector("span").textContent = !who && a === 4 ? "Curious" : w[a];
     b.querySelector("use").setAttribute("href", "#i-" + (who ? { 1:"x", 2:"check", 3:"up", 4:"down" } : { 1:"x", 2:"check", 3:"heart", 4:"maybe" })[a]);
   });
   if (who && !S.seenWho && !$("#whodlg").open) $("#whodlg").showModal();
@@ -1335,7 +1335,7 @@ function byAnswerHtml(ans) {
     </details>`;
   }).join("");
 }
-function mini(a) { return a ? `<span class="mini a-${a}">${a === 4 ? "If they want" : ANS[a].label}</span>` : `<span class="mini a-0">—</span>`; }
+function mini(a) { return a ? `<span class="mini a-${a}">${a === 4 ? "Curious" : ANS[a].label}</span>` : `<span class="mini a-0">—</span>`; }
 function byCategoryHtml(ans, editable) {
   return CATS.map(c => `<section class="catblock">
     <h2 class="display">${esc(c.name)}</h2>
@@ -1354,7 +1354,7 @@ function byCategoryHtml(ans, editable) {
         </${editable ? "button" : "div"}>
         ${open ? `<div class="editor">${roles.map(([r, ri]) => { const s = id * 2 + ri;
           return `<div>${r ? `<div class="rl">${esc(r[0])} · ${esc(r[1])}</div>` : ""}<div class="opts">${ORDER.map(a =>
-            `<button type="button" class="a-${a}" data-set="${s}" data-a="${a}" aria-pressed="${ans[s] === a}">${a === 4 ? "If they want" : ANS[a].label}</button>`).join("")}</div></div>`; }).join("")}</div>` : ""}
+            `<button type="button" class="a-${a}" data-set="${s}" data-a="${a}" aria-pressed="${ans[s] === a}">${a === 4 ? "Curious" : ANS[a].label}</button>`).join("")}</div></div>`; }).join("")}</div>` : ""}
       </div>`; }).join("")}</div>
   </section>`).join("");
 }
@@ -1488,11 +1488,11 @@ function renderCompare(theirs, name, iam) {
     <header class="rhead">
       <h1 class="display">${ov("You &amp; " + esc(who))}</h1>
       ${S.iam.length || iam.length ? `<p class="iam">${S.iam.length ? `You: <b>${esc(iamText(S.iam))}</b>` : ""}${S.iam.length && iam.length ? "<br>" : ""}${iam.length ? `${esc(who)}: <b>${esc(iamText(iam))}</b>` : ""}</p>` : ""}
-      <p>Only what you both said yes to, or might. Anything either of you said no to, or skipped, stays hidden.</p>
+      <p>Only what you both said yes to, or are curious about. Anything either of you said no to, or skipped, stays hidden.</p>
     </header>
     ${sec("You both love", "g-3", groups.both, "No shared loves yet.")}
     ${sec("You're both into", "g-2", groups.yes, "Nothing here yet.")}
-    ${sec("Worth talking about", "g-4", groups.maybe, "Nothing here yet.")}
+    ${sec("Worth exploring", "g-4", groups.maybe, "Nothing here yet.")}
     <p class="foot">In the right-hand tags, the first is your answer, the second is ${esc(who)}'s.</p>`;
   show("results");
   r.onclick = null;
@@ -1508,7 +1508,7 @@ async function shareImage(ans, name) {
   // Widescreen sheet: one column per positive answer, each grouped by category. "No" is left out.
   const W = 1920, P = 80, GAP = 56, HEAD = 230;
   const cols = [3, 2, 4].map(a => ({ a, groups:groupByCat(ans, a), count:[...SLOTS.keys()].filter(s => ans[s] === a).length })).filter(c => c.count);
-  if (!cols.length) { toast("Answer a few cards with Love it, Yes or If my partner wants first."); return; }
+  if (!cols.length) { toast("Answer a few cards with Love it, Yes or Curious first."); return; }
   const cv = document.createElement("canvas");
   const ctx = cv.getContext("2d");
   const F_ITEM = '500 27px "Work Sans"', F_ROLE = '500 21px "Work Sans"', F_CAT = '21px "Archivo Black"';

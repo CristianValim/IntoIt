@@ -2,7 +2,7 @@
 
 A swipe-card wishlist for what you're into, and what you're not.
 
-- Swipe right: **Yes** · left: **No** · up: **Love it** · down: **If my partner wants**
+- Swipe right: **Yes** · left: **No** · up: **Love it** · down: **Curious**
 - Buttons and arrow keys work on desktop (Backspace/Z undoes, S skips).
 - Answers stay in the browser (localStorage). Nothing is sent anywhere.
 - Share your sheet as an image (phone share sheet or download) or as a link. The link carries the answers in the URL, so anyone with it can see them, and someone with their own sheet can compare.

@@ -21,7 +21,7 @@ An interactive preferences questionnaire. Each item is one card; the person swip
 - right: **Yes**
 - left: **No**
 - up: **Love it**
-- down: **If my partner wants**
+- down: **Curious** (want to try or explore; was "If my partner wants", same stored value)
 
 Success: someone gets through the list quickly on a phone, then shares a clear, discreet result with a partner.
 
@@ -34,11 +34,11 @@ Preference sheets are usually a dense grid of radio rows. This product uses one 
 - Used one-handed on a phone; desktop must also work (buttons and arrow keys).
 - Items with two roles (Giving/Receiving, Self/Partner, Dom/Sub, etc.) start with a "who" card (left neither, right both, up role 1, down role 2); if anyone is picked, a second card asks how much on the usual scale. A short explainer shows the first time. Answers are still stored per role.
 - When answering starts, a card asks "I have a: pole / hole", or "Both / show me everything" (no filtering) (abstract two-ink drawings); it can be changed from the start page. Role slots that don't fit that body (e.g. receiving a blowjob with a hole, receiving cunnilingus with a pole). Only acts that need that body are filtered: anyone can penetrate (fingers, toys, strap-on), give oral to any body, and so on are left out of the deck, the sheet and the share link. Rules live in `NEEDS` in index.html.
-- Two ways to answer, sharing the same answers: swipe cards one by one, or Quick pick (one category per screen as tags; tap cycles Yes > Love it > If they want > clear; two-role items open a small card per role; blanks count as No when moving to the next category, and "Make the rest No" fills every remaining blank). A one-time hint explains the taps. Double-tap zoom is off site-wide (touch-action: manipulation); pinch zoom stays.
+- Two ways to answer, sharing the same answers: swipe cards one by one, or Quick pick (one category per screen as tags; tap cycles Yes > Love it > Curious > clear; two-role items open a small card per role; blanks count as No when moving to the next category, and "Make the rest No" fills every remaining blank). A one-time hint explains the taps. Double-tap zoom is off site-wide (touch-action: manipulation); pinch zoom stays.
 - After the body card, an optional multi-select "I'm a…" card: Dom, Sub, Switch (in charge) and Top, Bottom, Vers, Side, Giver (in bed). It is a self-label shown on the sheet, the share image, the link (`r=`) and the compare; it never filters or pre-fills questions.
 - Counts are in items (cards), not per-role answers, everywhere: deck counter, intro, results.
 - Answers persist in the browser (localStorage).
-- Sharing: (1) a generated image of the results grouped by answer (Love it, Yes, If my partner wants, No), shared through the phone share sheet or downloaded; (2) a link that opens a read-only results dashboard, with answers encoded in the URL (no server). A person with their own answers can compare with a partner's link.
+- Sharing: (1) a generated image of the results grouped by answer (Love it, Yes, Curious, No), shared through the phone share sheet or downloaded; (2) a link that opens a read-only results dashboard, with answers encoded in the URL (no server). A person with their own answers can compare with a partner's link.
 
 ## Capabilities and Constraints
 
