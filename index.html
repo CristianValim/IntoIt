@@ -505,10 +505,13 @@ const CATS = [
     [148,"One-on-one","You and one partner."],[149,"Threesome","You and two others."],[150,"Foursome","You and three others."],
     [151,"Same-gender partners","Partners who share your gender."],[152,"Different-gender partners","Partners whose gender isn't the same as yours."],
     [23,"Orgy setting","Group sex with several people at once."]]},
+  { id:"digital", name:"Digital & Long-distance", roles:null, items:[
+    [153,"Sexting","Sexy messages back and forth."],[154,"Cam sex","Getting off together over a video call."],[155,"Nudes exchange","Sending and receiving nude photos."]]},
   { id:"general", name:"Foreplay & Oral", roles:R.give, pair:"swap", items:[
     [24,"Manual stimulation","Using hands on someone's pole or hole."],[25,"Oral stimulation (pole)","Oral sex on a pole."],[26,"Deep throating","Taking a pole all the way into the throat."],[27,"Swallowing","Swallowing cum."],[28,"Facials","Finishing on someone's face."],
     [29,"Oral stimulation (hole)","Oral sex on a hole."],[30,"Face-sitting","Sitting on someone's face for oral."],[31,"Edging","Bringing someone close to orgasm, then stopping."],[32,"Teasing"],[33,"Stripping","Undressing for someone, slowly, as a show."],
-    [34,"Mutual masturbation","Touching yourselves together, side by side."],[35,"Self-humiliation","Putting yourself down, by choice, because it turns you on."]]},
+    [34,"Mutual masturbation","Touching yourselves together, side by side."],[35,"Self-humiliation","Putting yourself down, by choice, because it turns you on."],
+    [156,"Spitting in the mouth","Spitting into someone's mouth."],[157,"Spitting","Spitting on someone's body or face."]]},
   { id:"penetration", name:"Penetration & Insertion", roles:R.give, pair:"swap", items:[
     [36,"Penetration","Penetrating or being penetrated, with any body part."],[37,"Strap-on penetration","Penetration with a dildo worn in a harness."],[38,"Barebacking","Penetration without a condom."],[39,"Tantric genital massage","Slow, mindful massage of a hole, inside and out."],[40,"Fingering","Penetration with fingers."],[41,"Object insertion","Inserting body-safe things that aren't sex toys."],[42,"Fisting","Inserting a whole hand."],[53,"Double penetration","Two penetrations at once, in any combination."],[145,"Sounding","Inserting a smooth rod into the urethra."]]},
   { id:"positions", name:"Positions & Situations", roles:R.give, pair:"swap", items:[
@@ -591,7 +594,12 @@ const KEY = "intoit:v1";
 const fresh = () => ({ v:1, name:"", body:"", adult:false, seenWho:false, answers:{}, cats:CATS.map(c => c.id), queue:[], pos:0, hist:[] });
 let S = fresh();
 try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.v === 1) S = Object.assign(fresh(), raw); } catch (e) {}
+/* categories added after someone first saved their picks start selected for them */
+if (!S.catsSeen) S.catsSeen = CATS.map(c => c.id).filter(id => id !== "digital");
+for (const c of CATS) if (!S.catsSeen.includes(c.id)) { S.cats.push(c.id); S.catsSeen.push(c.id); }
+S.cats = CATS.map(c => c.id).filter(id => S.cats.includes(id));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+save();
 const answeredCount = a => Object.keys(a).length;
 
 /* ============================================================
@@ -740,7 +748,7 @@ $("#toResults").onclick = () => renderResults();
 $("#restart").onclick = () => {
   if (!confirm("Clear all your answers, your name and your body pick, and start over? This can't be undone.")) return;
   const keepAdult = S.adult;
-  S = fresh(); S.adult = keepAdult; save(); renderIntro();
+  S = fresh(); S.adult = keepAdult; S.catsSeen = CATS.map(c => c.id); save(); renderIntro();
 };
 /* Queue entries:
    number      one slot, answered on the usual scale (No / Yes / Love it / If they want)
