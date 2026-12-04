@@ -686,7 +686,7 @@ const BODY = { pole:"Pole", hole:"Hole", all:"Both / everything" };
 /* "I'm a…": optional self-labels. Shown on the sheet, image, link and compare; never filters or pre-fills anything. */
 const IAM = [
   ["dom","Dom","You like taking control"],["sub","Sub","You like handing it over"],["switch","Switch","Either, depending on the mood"],
-  ["top","Top","You like being the one doing it"],["bottom","Bottom","You like being on the receiving end"],["giver","Giver","You get off on giving pleasure"],
+  ["top","Top","You like being the one doing it"],["bottom","Bottom","You like being on the receiving end"],["vers","Vers","Top or bottom, either works"],["side","Side","You'd rather skip penetration"],["giver","Giver","You get off on giving pleasure"],
 ];
 const IAM_KEYS = IAM.map(x => x[0]);
 const iamText = keys => IAM.filter(x => (keys || []).includes(x[0])).map(x => x[1]).join(" · ");
