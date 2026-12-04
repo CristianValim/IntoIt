@@ -1,0 +1,59 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Static HTML/CSS/JS in a single `index.html`, no build step, no backend. Deployed on GitHub Pages.
+
+## Users
+
+Adults (18+) exploring sexual preferences, alone or with a partner, mostly on their phone, often in a private moment. They want to say what they are into, and what they are not, without an awkward conversation. This is a queer app: never assume relationships are heterosexual, or that gender predicts anatomy. Wording stays neutral about genders and pairings; body-specific questions go by the pole/hole pick, never by gender.
+
+## Product Purpose
+
+An interactive preferences questionnaire. Each item is one card; the person swipes it into one of four answers:
+
+- right: **Yes**
+- left: **No**
+- up: **Love it**
+- down: **If my partner wants**
+
+Success: someone gets through the list quickly on a phone, then shares a clear, discreet result with a partner.
+
+## Positioning
+
+Preference sheets are usually a dense grid of radio rows. This product uses one decision at a time, made by a swipe direction, so the long list feels light on mobile.
+
+## Operating Context
+
+- Used one-handed on a phone; desktop must also work (buttons and arrow keys).
+- Items with two roles (Giving/Receiving, Self/Partner, Dom/Sub, etc.) start with a "who" card (left neither, right both, up role 1, down role 2); if anyone is picked, a second card asks how much on the usual scale. A short explainer shows the first time. Answers are still stored per role.
+- When answering starts, a card asks "I have a: pole / hole", or "Both / show me everything" (no filtering) (abstract two-ink drawings); it can be changed from the start page. Role slots that don't fit that body (e.g. receiving a blowjob with a hole, receiving cunnilingus with a pole). Only acts that need that body are filtered: anyone can penetrate (fingers, toys, strap-on), give oral to any body, and so on are left out of the deck, the sheet and the share link. Rules live in `NEEDS` in index.html.
+- Two ways to answer, sharing the same answers: swipe cards one by one, or Quick pick (one category per screen as tags; tap cycles Yes > Love it > If they want > clear; two-role items open a small card per role; blanks count as No when moving to the next category, and "Make the rest No" fills every remaining blank). A one-time hint explains the taps. Double-tap zoom is off site-wide (touch-action: manipulation); pinch zoom stays.
+- After the body card, an optional multi-select "I'm a…" card: Dom, Sub, Switch (in charge) and Top, Bottom, Vers, Side, Giver (in bed). It is a self-label shown on the sheet, the share image, the link (`r=`) and the compare; it never filters or pre-fills questions.
+- Counts are in items (cards), not per-role answers, everywhere: deck counter, intro, results.
+- Answers persist in the browser (localStorage).
+- Sharing: (1) a generated image of the results grouped by answer (Love it, Yes, If my partner wants, No), shared through the phone share sheet or downloaded; (2) a link that opens a read-only results dashboard, with answers encoded in the URL (no server). A person with their own answers can compare with a partner's link.
+
+## Capabilities and Constraints
+
+- Interface language: English (whole site). Product name: English.
+- Content: 16 categories, 145 items, in English. Wording is queer-inclusive: anatomy is "pole" / "hole" (and "back door"), never tied to gender.
+- No backend, no accounts, no third-party upload. Hosting images on imgur-like services needs an API key; not done unless the user provides one.
+- 18+ confirmation before starting.
+
+## Evidence on Hand
+
+The category and item list supplied by the user. No testimonials, stats or claims exist; none may be invented.
+
+## Product Principles
+
+1. One decision at a time; never show the whole wall of items while answering.
+2. Discretion first: nothing leaves the device unless the person shares it.
+3. Every answer is reversible (undo, edit from results).
+4. Comparison shows overlap, not rejection.
