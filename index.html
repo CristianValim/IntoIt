@@ -140,6 +140,23 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 
 .field label,.field .lbl{display:block;font-weight:600;margin-bottom:8px}
 .fine-sm{margin-top:8px;font-size:14px;color:var(--ink-2)}
+.bodyline{font-weight:500;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:-12px}
+.bodyline b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.04em;color:var(--pink-d)}
+.bodydlg{margin:auto;width:calc(100% - 36px);max-width:440px;border:var(--rule);background:var(--sheet);background-image:var(--grain);color:var(--ink);padding:22px 18px 14px;box-shadow:0 10px 24px -14px var(--lift)}
+.bodydlg[open]{animation:enter .42s var(--ease)}
+.bodydlg::backdrop{background:rgba(22,20,31,.55)}
+.bodydlg .caps{color:var(--blue)}
+.bodydlg h2{font-size:clamp(40px,12vw,56px);margin:6px 0 18px;color:var(--pink-d);text-shadow:var(--misreg)}
+.bodypick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bodypick button{border:var(--rule);background:var(--paper);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 16px;font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;font-size:17px;color:var(--blue);transition:transform .15s var(--ease),background-color .2s}
+.bodypick button:hover{background:var(--pink-t)}
+.bodypick button:active{transform:translateY(2px)}
+.bodypick button[aria-pressed=true]{background:var(--pink-t);outline:3px solid var(--pink);outline-offset:-8px}
+.bodypick svg{width:auto;height:118px;overflow:visible}
+.bodypick .mis2{fill:var(--blue);transform:translate(4px,3px)}
+.bodypick .top{fill:var(--pink);stroke:var(--blue);stroke-width:3;stroke-linejoin:round}
+.bodypick .slit{fill:var(--blue)}
+.bodydlg #bodyclose{display:block;margin:6px auto 0}
 .field input[type=text]{width:100%;min-height:52px;border:var(--rule);background:var(--sheet);padding:0 14px;font-size:17px;border-radius:0}
 .field input::placeholder{color:var(--hint)}
 
@@ -357,14 +374,7 @@ details.group:not([open]){padding-bottom:6px}
     <input id="name" type="text" maxlength="30" autocomplete="off" placeholder="A nickname is fine">
   </div>
 
-  <div class="field">
-    <p class="lbl" id="bodyl">I have a</p>
-    <div class="seg" id="body" role="group" aria-labelledby="bodyl">
-      <button type="button" data-body="pole" aria-pressed="false">Pole</button>
-      <button type="button" data-body="hole" aria-pressed="false">Hole</button>
-    </div>
-    <p class="fine-sm">So you only get the questions that fit your body. You can change it here any time.</p>
-  </div>
+  <p class="bodyline" id="bodyline" hidden>I have a <b id="bodyname"></b> <button class="link" id="bodychange" type="button">Change</button></p>
 
   <section>
     <div class="cats-head"><h2 class="display">What to cover</h2><button class="link" id="allcats" type="button">Select all</button></div>
@@ -417,6 +427,17 @@ details.group:not([open]){padding-bottom:6px}
 
 <!-- RESULTS / SHARED / COMPARE -->
 <main id="results" class="screen" hidden></main>
+
+<dialog class="bodydlg" id="bodydlg" aria-labelledby="bodyT">
+  <p class="caps">Before you start</p>
+  <h2 class="display" id="bodyT">I have a</h2>
+  <div class="bodypick" id="bodypick">
+    <button type="button" data-body="pole" aria-pressed="false"><svg viewBox="28 14 68 112" aria-hidden="true"><g class="mis2"><path d="M47 62h26v52a8 8 0 0 1-8 8H55a8 8 0 0 1-8-8z"/><path d="M41 63c0-27 38-27 38 0 0 6-8 6-19 4-11 2-19 2-19-4z"/></g><g class="top"><path d="M47 62h26v52a8 8 0 0 1-8 8H55a8 8 0 0 1-8-8z"/><path d="M41 63c0-27 38-27 38 0 0 6-8 6-19 4-11 2-19 2-19-4z"/></g></svg><span>Pole</span></button>
+    <button type="button" data-body="hole" aria-pressed="false"><svg viewBox="28 14 68 112" aria-hidden="true"><g class="mis2"><path d="M60 20c30 28 30 72 0 100-30-28-30-72 0-100z"/></g><g class="top"><path d="M60 20c30 28 30 72 0 100-30-28-30-72 0-100z"/></g><path class="slit" d="M60 46c9 15 9 33 0 48-9-15-9-33 0-48z"/></svg><span>Hole</span></button>
+  </div>
+  <p class="fine-sm">So you only get the questions that fit your body. You can change it later on the start page.</p>
+  <button class="link" id="bodyclose" type="button">Not now</button>
+</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -614,10 +635,13 @@ const slotLabel = s => { const d = SLOTS.get(s); return d.role ? `${d.label} · 
 /* ============================================================
    INTRO
    ============================================================ */
-function renderIntro() {
+/* stay = re-render in place (chips, body pick) without jumping to the top */
+function renderIntro(stay) {
+  const focused = stay && document.activeElement && document.activeElement.dataset.cat;
   $("#name").value = S.name;
   $("#adult").checked = S.adult;
-  document.querySelectorAll("#body button").forEach(b => b.setAttribute("aria-pressed", b.dataset.body === S.body));
+  $("#bodyline").hidden = !S.body;
+  $("#bodyname").textContent = S.body ? BODY[S.body] : "";
   $("#chips").innerHTML = CATS.map(c =>
     `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${esc(c.name)} <small>${mySlots(c.id).length}</small></button>`).join("");
   const n = answeredCount(myAns());
@@ -626,28 +650,42 @@ function renderIntro() {
   $("#start").textContent = n > 0 && left > 0 ? `Continue · ${left} left` : n > 0 ? "Answer the rest" : "Start swiping";
   $("#allcats").textContent = S.cats.length === CATS.length ? "Clear all" : "Select all";
   $("#goerr").hidden = true;
-  show("intro");
+  if (focused) $(`.chip[data-cat="${focused}"]`).focus();
+  if (!stay) show("intro");
 }
 $("#chips").addEventListener("click", e => {
   const b = e.target.closest(".chip"); if (!b) return;
   const id = b.dataset.cat;
   S.cats = S.cats.includes(id) ? S.cats.filter(x => x !== id) : CATS.map(c => c.id).filter(x => x === id || S.cats.includes(x));
   S.queue = []; S.pos = 0; S.hist = [];
-  save(); renderIntro();
+  save(); renderIntro(true);
 });
-$("#allcats").onclick = () => { S.cats = S.cats.length === CATS.length ? [] : CATS.map(c => c.id); S.queue = []; S.pos = 0; save(); renderIntro(); };
+$("#allcats").onclick = () => { S.cats = S.cats.length === CATS.length ? [] : CATS.map(c => c.id); S.queue = []; S.pos = 0; save(); renderIntro(true); };
 $("#name").addEventListener("input", e => { S.name = e.target.value.trim().slice(0, 30); save(); });
-$("#body").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b || b.dataset.body === S.body) return;
-  S.body = b.dataset.body; S.queue = []; S.pos = 0; S.hist = [];
-  save(); renderIntro();
+/* body pick: a card shown when answering starts (or from "Change" on the intro) */
+let bodyThen = null;
+function askBody(then) {
+  bodyThen = then;
+  document.querySelectorAll("#bodypick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.body === S.body));
+  $("#bodydlg").showModal();
+}
+$("#bodypick").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.body !== S.body) { S.body = b.dataset.body; S.queue = []; S.pos = 0; S.hist = []; save(); }
+  $("#bodydlg").close();
+  const then = bodyThen; bodyThen = null;
+  renderIntro(true);
+  if (then) then();
 });
+$("#bodyclose").onclick = () => $("#bodydlg").close();
+$("#bodydlg").addEventListener("close", () => { bodyThen = null; });
+$("#bodychange").onclick = () => askBody(null);
 $("#adult").addEventListener("change", e => { S.adult = e.target.checked; save(); });
 $("#start").onclick = () => {
   const err = $("#goerr");
-  if (!S.body) { err.textContent = "Pick pole or hole first."; err.hidden = false; return; }
   if (!S.adult) { err.textContent = "Please confirm you're 18 or older first."; err.hidden = false; return; }
   if (!S.cats.length) { err.textContent = "Pick at least one category to cover."; err.hidden = false; return; }
+  if (!S.body) { askBody(() => $("#start").click()); return; }
   if (S.pos >= S.queue.length) buildQueue();
   if (!S.queue.length) { toast("You've answered everything here."); renderResults(); return; }
   startDeck();
