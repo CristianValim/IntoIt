@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4efe6">
+<meta name="color-scheme" content="light dark">
+<script>
+/* theme: saved choice wins, else follow the system. Set before paint to avoid a flash. */
+(function(){var t=null;try{t=localStorage.getItem("intoit-theme")}catch(e){}
+if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+document.documentElement.dataset.theme=t})();
+</script>
 <meta name="robots" content="noindex">
 <title>Into It? — swipe what you're into</title>
 <meta name="description" content="A swipe-card wishlist for what you're into, and what you're not. Share it with a partner and see where you overlap.">
@@ -23,6 +30,14 @@
   --blue-t:#d4e8f5;
   --ink:#1d1a2e;
   --ink-2:#4a4560;
+  --on-pink:#1d1a2e;
+  --hint:#6f6a85;
+  --stock-1:#fdf3f8;
+  --stock-2:#f1f6fa;
+  --desc-bg:rgba(255,253,249,.9);
+  --row-rule:rgba(0,120,191,.35);
+  --lift:rgba(29,26,46,.45);
+  --blend:multiply;
   --rule:3px solid var(--blue);
   --display:"Archivo Black","Arial Black",sans-serif;
   --body:"Work Sans",system-ui,sans-serif;
@@ -39,11 +54,42 @@ body{
   background-image:var(--grain);
 }
 :root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .2 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");scrollbar-color:var(--blue) var(--paper)}
+/* dark stock: same two inks, printed on near-black paper. Inks lift a step for contrast; multiply becomes screen. */
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --paper:#16141f;
+  --sheet:#211e2c;
+  --pink-d:#ff6ec2;
+  --pink-t:#4b1f3a;
+  --blue:#3d9fe0;
+  --blue-d:#7cc2ef;
+  --blue-t:#10293f;
+  --ink:#f1ebe0;
+  --ink-2:#b3acc4;
+  --hint:#8a849e;
+  --stock-1:#2a2232;
+  --stock-2:#1f2633;
+  --desc-bg:rgba(33,30,44,.9);
+  --row-rule:rgba(61,159,224,.35);
+  --lift:rgba(0,0,0,.7);
+  --blend:screen;
+  --hatch:repeating-linear-gradient(-45deg,rgba(61,159,224,.3) 0 1.5px,transparent 1.5px 7px);
+  --misreg:2px 2px 0 rgba(61,159,224,.85);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .9 0 0 0 0 .85 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-theme=dark] .tint.t-1{background:rgba(241,235,224,.12)}
+:root[data-theme=dark] .tint.t-2{background:rgba(61,159,224,.3)}
+:root[data-theme=dark] .tint.t-3{background:rgba(255,72,176,.3)}
+:root[data-theme=dark] .btn.primary:hover{background:#ff6ec2}
+.themebtn .moon{display:none}
+:root[data-theme=dark] .themebtn .sun{display:none}
+:root[data-theme=dark] .themebtn .moon{display:block}
+.mast .themebtn{position:absolute;top:0;right:-10px}
 ::-webkit-scrollbar{width:10px}
 ::-webkit-scrollbar-track{background:var(--paper)}
 ::-webkit-scrollbar-thumb{background:var(--blue)}
 input{caret-color:var(--pink-d)}
-::selection{background:var(--pink);color:var(--ink)}
+::selection{background:var(--pink);color:var(--on-pink)}
 /* two-ink overprint: blue layer below, pink layer multiplied on top, slightly off register */
 .ov{display:block;position:relative;color:var(--pink-d);isolation:isolate}
 .ov::after{content:attr(data-t);content:attr(data-t) / "";position:absolute;left:0;top:0;width:100%;color:var(--blue);z-index:-1;transform:translate(2.5px,2px);pointer-events:none}
@@ -62,7 +108,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .caps{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 22px;border:var(--rule);font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:15px;color:var(--blue);background:var(--sheet);transition:transform .15s var(--ease),background-color .2s}
 .btn:active{transform:translateY(2px)}
-.btn.primary{background:var(--pink);color:var(--ink)}
+.btn.primary{background:var(--pink);color:var(--on-pink)}
 .btn.primary:hover{background:#ff5cba}
 .btn.blue{background:var(--blue);color:var(--sheet)}
 .btn.blue:hover{background:var(--blue-d)}
@@ -94,7 +140,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 
 .field label{display:block;font-weight:600;margin-bottom:8px}
 .field input[type=text]{width:100%;min-height:52px;border:var(--rule);background:var(--sheet);padding:0 14px;font-size:17px;border-radius:0}
-.field input::placeholder{color:#6f6a85}
+.field input::placeholder{color:var(--hint)}
 
 .cats-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
 .cats-head h2{font-size:22px}
@@ -106,7 +152,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .age{display:flex;gap:12px;align-items:flex-start;font-weight:500;cursor:pointer}
 .age input{appearance:none;width:28px;height:28px;border:var(--rule);background:var(--sheet);flex:none;display:grid;place-items:center;margin-top:-2px}
 .age input:checked{background:var(--pink)}
-.age input:checked::after{content:"";width:11px;height:6px;border:3px solid var(--ink);border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
+.age input:checked::after{content:"";width:11px;height:6px;border:3px solid var(--on-pink);border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
 .go{display:flex;flex-direction:column;gap:10px}
 .go .btn{width:100%}
 .go .row{display:flex;gap:10px}
@@ -118,7 +164,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 /* ---------- deck ---------- */
 #deck{height:100dvh;min-height:0;display:grid;grid-template-rows:auto auto 1fr auto auto;gap:10px;overflow:hidden}
 .bar{display:flex;align-items:center;gap:6px}
-.word{font-family:var(--display);font-size:20px;flex:1;letter-spacing:-.01em;line-height:1}
+.word{font-family:var(--display);font-size:20px;flex:1;white-space:nowrap;letter-spacing:-.01em;line-height:1}
 .word .ov{display:inline-block}
 .word .ov::after{transform:translate(1.5px,1.5px)}
 .bar .count{font-weight:600;font-variant-numeric:tabular-nums;color:var(--blue);font-size:15px;margin-right:4px}
@@ -135,9 +181,9 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .stage.dragging .hint:not(.on){opacity:.25}
 .pile{position:absolute;inset:24px 24px 42px 24px;touch-action:none}
 
-.card{position:absolute;inset:0;background:var(--sheet);border:3px solid var(--blue);padding:16px 18px 20px;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;transform-origin:50% 90%;transition:transform .38s var(--ease),opacity .3s;will-change:transform;box-shadow:0 10px 24px -14px rgba(29,26,46,.45);overflow:hidden}
-.card[data-depth="1"]{transform:translate(4px,6px) rotate(1.2deg);background:#fdf3f8}
-.card[data-depth="2"]{transform:translate(-3px,11px) rotate(-1deg);background:#f1f6fa}
+.card{position:absolute;inset:0;background:var(--sheet);border:3px solid var(--blue);padding:16px 18px 20px;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;transform-origin:50% 90%;transition:transform .38s var(--ease),opacity .3s;will-change:transform;box-shadow:0 10px 24px -14px var(--lift);overflow:hidden}
+.card[data-depth="1"]{transform:translate(4px,6px) rotate(1.2deg);background:var(--stock-1)}
+.card[data-depth="2"]{transform:translate(-3px,11px) rotate(-1deg);background:var(--stock-2)}
 .card[data-depth="1"] > *,.card[data-depth="2"] > *{visibility:hidden}
 .card[data-depth="0"]{cursor:grab}
 .card.held{transition:none;cursor:grabbing}
@@ -154,9 +200,9 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .card .name{position:relative;margin-top:auto;font-size:56px;hyphens:manual}
 .card .name::after{transform:translate(3px,2.5px)}
 .card .desc{position:relative;margin-top:12px;font-size:16px;font-weight:500;line-height:1.4;max-width:34ch;color:var(--ink);}
-.card .desc span{background:rgba(255,253,249,.9);padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.card .tint{position:absolute;inset:0;opacity:0;pointer-events:none;mix-blend-mode:multiply}
-.card .stamp{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-12deg) scale(1.15);opacity:0;font-family:var(--display);font-size:38px;line-height:1;text-transform:uppercase;padding:8px 14px;border:5px solid currentColor;white-space:nowrap;pointer-events:none;mix-blend-mode:multiply;transition:transform .2s var(--ease)}
+.card .desc span{background:var(--desc-bg);padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.card .tint{position:absolute;inset:0;opacity:0;pointer-events:none;mix-blend-mode:var(--blend)}
+.card .stamp{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-12deg) scale(1.15);opacity:0;font-family:var(--display);font-size:38px;line-height:1;text-transform:uppercase;padding:8px 14px;border:5px solid currentColor;white-space:nowrap;pointer-events:none;mix-blend-mode:var(--blend);transition:transform .2s var(--ease)}
 .card .stamp.small{font-size:22px}
 .skiprow{display:flex;justify-content:center;gap:16px;margin-top:-4px}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -167,7 +213,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 /* answer inks: one per answer, used everywhere */
 .a-1{background:var(--sheet);background-image:var(--hatch);color:var(--ink)}
 .a-2{background:var(--blue);color:var(--sheet)}
-.a-3{background:var(--pink);color:var(--ink)}
+.a-3{background:var(--pink);color:var(--on-pink)}
 .a-4{background:var(--pink-t);background-image:radial-gradient(rgba(255,72,176,.5) 1.1px,transparent 1.3px);background-size:6px 6px;color:var(--blue-d)}
 .tint.t-1{background:rgba(29,26,46,.16)}
 .tint.t-2{background:rgba(0,120,191,.28)}
@@ -224,12 +270,12 @@ details.group:not([open]){padding-bottom:6px}
 .tag.a-2{color:var(--sheet);background-color:var(--blue)}
 .tag.a-2 em{color:var(--blue-t)}
 .tag.a-3{background-color:var(--pink)}
-.tag.a-3 em{color:var(--ink)}
+.tag.a-3 em{color:var(--on-pink)}
 .empty{margin-top:10px;color:var(--ink-2);font-size:15px}
 .catblock{border-top:var(--rule);padding-top:12px}
 .catblock h2{font-size:22px;color:var(--blue)}
 .rows{margin-top:6px}
-.row{border-bottom:1.5px solid rgba(0,120,191,.35);padding:10px 0}
+.row{border-bottom:1.5px solid var(--row-rule);padding:10px 0}
 .row .top{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:40px}
 .row .top .nm{flex:1;font-weight:600;font-size:16px}
 .mini{display:inline-flex;align-items:center;min-height:28px;padding:0 8px;border:2px solid var(--blue);font-family:var(--display);font-size:10px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
@@ -247,7 +293,7 @@ details.group:not([open]){padding-bottom:6px}
 
 /* compare */
 .pairs{display:flex;flex-direction:column;margin-top:10px}
-.pair{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1.5px solid rgba(0,120,191,.35)}
+.pair{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1.5px solid var(--row-rule)}
 .pair .nm{font-weight:600}
 .pair .how2{font-size:14px;color:var(--ink-2)}
 .pair .minis{flex:none}
@@ -282,6 +328,8 @@ details.group:not([open]){padding-bottom:6px}
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
 
@@ -289,6 +337,7 @@ details.group:not([open]){padding-bottom:6px}
 <main id="intro" class="screen" hidden>
   <header class="mast">
     <div class="dots" aria-hidden="true"></div>
+    <button class="iconbtn themebtn" type="button" aria-label="Switch light or dark"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button>
     <h1 class="display"><span class="ov" data-t="Into">Into</span><span class="ov b" data-t="it?">it?</span></h1>
     <p>Swipe through the list and say what you're into, and what you're not. Then share it with a partner.</p>
   </header>
@@ -331,6 +380,7 @@ details.group:not([open]){padding-bottom:6px}
     <button class="iconbtn" id="deckHome" type="button" aria-label="Back to start"><svg class="i"><use href="#i-back"/></svg></button>
     <span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>
     <span class="count" id="count" aria-live="polite"></span>
+    <button class="iconbtn themebtn" type="button" aria-label="Switch light or dark"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button>
     <button class="iconbtn" id="undo" type="button" aria-label="Undo last card"><svg class="i"><use href="#i-undo"/></svg></button>
     <button class="iconbtn" id="deckList" type="button" aria-label="See my sheet"><svg class="i"><use href="#i-list"/></svg></button>
   </div>
@@ -506,6 +556,23 @@ const nb = t => t.replace(/ \/ /g, " / ");
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='8' height='512' fill='%23ff48b0' fill-opacity='.62'>${c}</svg>`;
   document.documentElement.style.setProperty("--tone", `url("data:image/svg+xml,${svg.replace(/</g, "%3C").replace(/>/g, "%3E")}")`);
 })();
+/* theme toggle: one tap flips light/dark and remembers it on this device */
+const themeBtn = () => `<button class="iconbtn themebtn" type="button" aria-label="Switch to ${document.documentElement.dataset.theme === "dark" ? "light" : "dark"} mode"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button>`;
+function setTheme(t, keep) {
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#16141f" : "#f4efe6";
+  document.querySelectorAll(".themebtn").forEach(b => b.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode"));
+  if (keep) try { localStorage.setItem("intoit-theme", t); } catch (e) {}
+}
+setTheme(document.documentElement.dataset.theme);
+document.addEventListener("click", e => {
+  if (!e.target.closest(".themebtn")) return;
+  setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+  let saved = null; try { saved = localStorage.getItem("intoit-theme"); } catch (_) {}
+  if (!saved) setTheme(e.matches ? "dark" : "light");
+});
 const icon = id => `<svg class="i"><use href="#i-${id}"/></svg>`;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let toastT;
@@ -814,6 +881,7 @@ function renderResults() {
     <div class="rtop">
       <button class="iconbtn" id="rHome" type="button" aria-label="Back to start">${icon("back")}</button>
       <span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>
+      ${themeBtn()}
     </div>
     <header class="rhead">
       <h1 class="display">${ov((S.name ? esc(S.name) + "'s" : "Your") + " sheet")}</h1>
@@ -876,7 +944,7 @@ function renderShared(ans, name) {
   const mine = answeredCount(S.answers) > 0;
   const r = $("#results");
   r.innerHTML = `
-    <div class="rtop"><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span></div>
+    <div class="rtop"><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>${themeBtn()}</div>
     <header class="rhead">
       <h1 class="display">${ov(esc(who) + "'s sheet")}</h1>
       <p>${answeredCount(ans)} answers shared with you.</p>
@@ -922,7 +990,7 @@ function renderCompare(theirs, name) {
       : `<p class="empty">${empty}</p>`}</section>`;
   const r = $("#results");
   r.innerHTML = `
-    <div class="rtop"><button class="iconbtn" id="cBack" type="button" aria-label="Back to ${esc(who)}'s sheet">${icon("back")}</button><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span></div>
+    <div class="rtop"><button class="iconbtn" id="cBack" type="button" aria-label="Back to ${esc(who)}'s sheet">${icon("back")}</button><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>${themeBtn()}</div>
     <header class="rhead">
       <h1 class="display">${ov("You &amp; " + esc(who))}</h1>
       <p>Only what you both said yes to, or might. Anything either of you said no to, or skipped, stays hidden.</p>
