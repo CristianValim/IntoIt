@@ -213,6 +213,20 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes pop{50%{transform:scale(1.08)}}
 .picknav{position:sticky;bottom:0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;padding:12px 0 max(4px,env(safe-area-inset-bottom));background:var(--paper);margin-top:auto}
 .picknav #pickRest{grid-column:1/-1;justify-self:center;min-height:36px}
+.iamdlg h2{font-size:clamp(34px,10vw,48px);margin:4px 0 8px}
+.iamdlg > p:not(.caps){font-size:15px;color:var(--ink-2);margin-bottom:6px}
+.iamdlg .iamgroup{color:var(--blue);margin:12px 0 6px}
+.iampick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.iampick button{border:2px solid var(--blue);background:var(--paper);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-height:74px;color:var(--blue);transition:transform .15s var(--ease),background-color .15s}
+.iampick button b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.04em;font-size:15px}
+.iampick button small{font-size:11px;line-height:1.2;color:var(--ink-2)}
+.iampick button[aria-pressed=true]{background:var(--blue);color:var(--sheet)}
+.iampick button[aria-pressed=true] small{color:var(--blue-t)}
+.iampick button:active{transform:scale(.96)}
+.iamdlg .btn{width:100%;margin-top:16px}
+.iamdlg #iamSkip{display:block;margin:6px auto 0}
+.rhead .iam{margin-top:8px;font-weight:600;color:var(--ink)}
+.rhead .iam b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.04em;color:var(--pink-d)}
 .qtags.demo{margin-bottom:12px}
 .qtags.demo .qtag{min-height:0;font-size:13px;padding:6px 9px}
 .itemdlg h2{font-size:clamp(30px,9vw,42px);margin:4px 0 8px}
@@ -514,6 +528,18 @@ details.group:not([open]){padding-bottom:6px}
   </div>
 </main>
 
+<dialog class="bodydlg iamdlg" id="iamdlg" aria-labelledby="iamT">
+  <p class="caps">Before you start</p>
+  <h2 class="display" id="iamT">I'm a…</h2>
+  <p>Pick any that fit, or none. It only goes on your sheet; every question still shows.</p>
+  <p class="iamgroup caps">In charge</p>
+  <div class="iampick" id="iampick1"></div>
+  <p class="iamgroup caps">In bed</p>
+  <div class="iampick" id="iampick2"></div>
+  <button class="btn primary" id="iamDone" type="button">Done</button>
+  <button class="link" id="iamSkip" type="button">Skip</button>
+</dialog>
+
 <dialog class="bodydlg whodlg pickhint" id="pickhint" aria-labelledby="pickhintT">
   <p class="caps">Quick pick</p>
   <h2 class="display" id="pickhintT">Tap, tap, tap</h2>
@@ -657,6 +683,13 @@ const NEEDS = {
   29:[null,"hole"], 38:["pole",null], 39:[null,"hole"],
 };
 const BODY = { pole:"Pole", hole:"Hole", all:"Both / everything" };
+/* "I'm a…": optional self-labels. Shown on the sheet, image, link and compare; never filters or pre-fills anything. */
+const IAM = [
+  ["dom","Dom","You like taking control"],["sub","Sub","You like handing it over"],["switch","Switch","Either, depending on the mood"],
+  ["top","Top","You like being the one doing it"],["bottom","Bottom","You like being on the receiving end"],["giver","Giver","You get off on giving pleasure"],
+];
+const IAM_KEYS = IAM.map(x => x[0]);
+const iamText = keys => IAM.filter(x => (keys || []).includes(x[0])).map(x => x[1]).join(" · ");
 
 const ANS = {
   3:{ label:"Love it", stamp:"Love it", key:"love" },
@@ -689,13 +722,23 @@ const fits = s => { const d = SLOTS.get(s); if (!d) return false; const n = NEED
 const mySlots = cat => CAT_SLOTS[cat].filter(fits);
 const myTotal = () => [...SLOTS.keys()].filter(fits).length;
 /* my answers, minus any that no longer fit (kept in storage in case the pick changes back) */
+/* counts are in items (cards), not per-role answers: an item is done when every role that fits is answered */
+const myItemSlots = () => CATS.flatMap(c => c.items.map(([id]) => (c.roles ? [id * 2, id * 2 + 1] : [id * 2]).filter(fits))).filter(a => a.length);
+const itemsDone = ans => myItemSlots().filter(sl => sl.every(s => ans[s])).length;
+const itemsAny = ans => CATS.reduce((n, c) => n + c.items.filter(([id]) => ans[id * 2] || (c.roles && ans[id * 2 + 1])).length, 0);
+/* item position in the swipe queue (a who card and its how-much card are one item) */
+function queueItems() {
+  const ids = [...new Set(S.queue.map(qId))];
+  const cur = S.queue[S.pos], at = cur === undefined ? ids.length : ids.indexOf(qId(cur));
+  return { at, total:ids.length };
+}
 const myAns = () => Object.fromEntries(Object.entries(S.answers).filter(([s]) => fits(+s)));
 
 /* ============================================================
    STATE (localStorage)
    ============================================================ */
 const KEY = "intoit:v1";
-const fresh = () => ({ v:1, name:"", body:"", adult:false, seenWho:false, answers:{}, cats:CATS.map(c => c.id), queue:[], pos:0, hist:[] });
+const fresh = () => ({ v:1, name:"", body:"", iam:[], iamAsked:false, adult:false, seenWho:false, answers:{}, cats:CATS.map(c => c.id), queue:[], pos:0, hist:[] });
 let S = fresh();
 try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.v === 1) S = Object.assign(fresh(), raw); } catch (e) {}
 /* categories added after someone first saved their picks start selected for them */
@@ -731,6 +774,7 @@ function shareUrl() {
   u.hash = "";
   const p = new URLSearchParams();
   if (S.name) p.set("n", S.name);
+  if (S.iam.length) p.set("r", S.iam.join("."));
   p.set("s", encode(myAns()));
   return u.toString().replace(/#$/, "") + "#" + p.toString();
 }
@@ -788,11 +832,12 @@ function renderIntro(stay) {
   $("#name").value = S.name;
   $("#adult").checked = S.adult;
   $("#bodyline").hidden = !S.body;
-  $("#bodytxt").innerHTML = S.body === "all" ? "Showing every question" : S.body ? `I have a <b>${BODY[S.body]}</b>` : "";
+  $("#bodytxt").innerHTML = (S.body === "all" ? "Showing every question" : S.body ? `I have a <b>${BODY[S.body]}</b>` : "")
+    + (S.iam.length ? ` · I'm a <b>${esc(iamText(S.iam))}</b>` : "");
   $("#chips").innerHTML = CATS.map(c =>
     `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${esc(c.name)} <small>${mySlots(c.id).length}</small></button>`).join("");
   const n = answeredCount(myAns());
-  const left = S.queue.length - S.pos;
+  const qi = queueItems(), left = qi.total - qi.at;
   $("#resumeRow").hidden = n === 0;
   $("#start").textContent = n > 0 && left > 0 ? `Continue · ${left} left` : n > 0 ? "Answer the rest" : "Start swiping";
   $("#allcats").textContent = S.cats.length === CATS.length ? "Clear all" : "Select all";
@@ -812,10 +857,33 @@ $("#name").addEventListener("input", e => { S.name = e.target.value.trim().slice
 /* body pick: a card shown when answering starts (or from "Change" on the intro) */
 /* body pick: a card over the deck, shown when swiping starts and no body is picked yet */
 let bodyPicked = false, bodyNext = null;
+function emptyDeck() { cards.forEach(el => el.remove()); cards.clear(); $("#count").textContent = ""; $("#progbar").style.width = "0"; }
+
+/* I'm a… card: multi-select, optional; closing (Done, Skip or Esc) carries on */
+let iamNext = null;
+function askIam(next) {
+  iamNext = next;
+  const btn = ([k, l, d]) => `<button type="button" data-iam="${k}" aria-pressed="${S.iam.includes(k)}"><b>${l}</b><small>${d}</small></button>`;
+  $("#iampick1").innerHTML = IAM.slice(0, 3).map(btn).join("");
+  $("#iampick2").innerHTML = IAM.slice(3).map(btn).join("");
+  const d = $("#iamdlg"); d.classList.remove("closing"); d.showModal();
+}
+$("#iamdlg").addEventListener("click", e => {
+  const b = e.target.closest("[data-iam]"); if (!b) return;
+  const k = b.dataset.iam;
+  S.iam = S.iam.includes(k) ? S.iam.filter(x => x !== k) : IAM_KEYS.filter(x => x === k || S.iam.includes(x));
+  b.setAttribute("aria-pressed", S.iam.includes(k)); save();
+});
+$("#iamDone").onclick = () => closeCard($("#iamdlg"));
+$("#iamSkip").onclick = () => { S.iam = []; closeCard($("#iamdlg")); };
+$("#iamdlg").addEventListener("close", () => {
+  S.iamAsked = true; save(); renderIntro(true);
+  const next = iamNext; iamNext = null; if (next) next();
+});
 function askBody(next) {
   bodyNext = next || beginSwipe;
   if (bodyNext === beginPick) show("pick");
-  else { cards.forEach(el => el.remove()); cards.clear(); $("#count").textContent = ""; $("#progbar").style.width = "0"; show("deck"); }
+  else { emptyDeck(); show("deck"); }
   const dlg = $("#bodydlg");
   dlg.classList.remove("closing");
   document.querySelectorAll("#bodypick button").forEach(b => { b.classList.remove("picked"); b.setAttribute("aria-pressed", b.dataset.body === S.body); });
@@ -834,7 +902,7 @@ $("#bodypick").addEventListener("click", e => {
 $("#bodyclose").onclick = () => $("#bodydlg").close();
 /* closed without picking (Not now, Esc): back to the start page */
 $("#bodydlg").addEventListener("close", () => { if (!bodyPicked) renderIntro(); });
-$("#bodychange").onclick = () => askBody();
+$("#bodychange").onclick = () => { S.iamAsked = false; askBody(); };
 $("#quick").onclick = () => {
   const err = $("#goerr");
   if (!S.adult) { err.textContent = "Please confirm you're 18 or older first."; err.hidden = false; return; }
@@ -860,8 +928,9 @@ function beginPick() {
   pickI = Math.max(0, Math.min(pickI, cats.length - 1));
   if (first > -1 && pickI === 0) pickI = first;
   renderPick(); show("pick");
-  if (!S.seenPick) $("#pickhint").showModal();
+  if (!S.iamAsked) askIam(pickHint); else pickHint();
 }
+function pickHint() { if (!S.seenPick) $("#pickhint").showModal(); }
 $("#pickhintOk").onclick = () => closeCard($("#pickhint"));
 $("#pickhint").addEventListener("close", () => { S.seenPick = true; save(); });
 /* blanks count as No once you move on */
@@ -973,6 +1042,7 @@ $("#start").onclick = () => {
 };
 function beginSwipe() {
   if (!S.body) { askBody(); return; }
+  if (!S.iamAsked) { emptyDeck(); show("deck"); askIam(beginSwipe); return; }
   if (S.pos >= S.queue.length) buildQueue();
   if (!S.queue.length) { toast("You've answered everything here."); renderResults(); return; }
   startDeck();
@@ -1081,7 +1151,8 @@ function renderDeck(initial) {
   });
   const done = S.queue.length ? S.pos / S.queue.length : 1;
   $("#progbar").style.width = (done * 100).toFixed(2) + "%";
-  $("#count").textContent = `${Math.min(S.pos + 1, S.queue.length)} / ${S.queue.length}`;
+  const qi = queueItems();
+  $("#count").textContent = `${Math.min(qi.at + 1, qi.total)} / ${qi.total}`;
   $("#undo").disabled = !S.hist.length;
   if (S.pos >= S.queue.length) {
     toast("That's the whole stack. Here's your sheet.");
@@ -1292,8 +1363,8 @@ function renderResults() {
   shared = null;
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   const mine = myAns();
-  const n = answeredCount(mine);
-  const left = myTotal() - n;
+  const n = itemsDone(mine), total = myItemSlots().length, some = answeredCount(mine) > 0;
+  const left = total - n;
   const r = $("#results");
   r.innerHTML = `
     <div class="rtop">
@@ -1303,15 +1374,16 @@ function renderResults() {
     </div>
     <header class="rhead">
       <h1 class="display">${ov((S.name ? esc(S.name) + "'s" : "Your") + " sheet")}</h1>
-      <p>${n} of ${myTotal()} answered.${n ? " Tap any item under “By category” to change it." : ""}</p>
+      ${S.iam.length ? `<p class="iam">I'm a <b>${esc(iamText(S.iam))}</b></p>` : ""}
+      <p>${n} of ${total} answered.${some ? " Tap any item under “By category” to change it." : ""}</p>
     </header>
-    ${n ? tallyHtml(mine) : ""}
+    ${some ? tallyHtml(mine) : ""}
     <div class="actions">
-      ${n ? `<button class="btn primary" id="shareImg" type="button">${icon("share")}Share image</button>
+      ${some ? `<button class="btn primary" id="shareImg" type="button">${icon("share")}Share image</button>
       <button class="btn" id="copyLink" type="button">${icon("link")}Copy link</button>` : ""}
       ${left ? `<button class="btn blue wide" id="keepGoing" type="button">Keep swiping · ${left} left</button>` : ""}
     </div>
-    ${n ? `<div class="seg" role="tablist">
+    ${some ? `<div class="seg" role="tablist">
       <button role="tab" data-v="answer" aria-selected="${view === "answer"}">By answer</button>
       <button role="tab" data-v="category" aria-selected="${view === "category"}">By category</button>
     </div>
@@ -1357,8 +1429,9 @@ async function copyLink() {
   }
 }
 
-function renderShared(ans, name) {
-  shared = { ans, name };
+function renderShared(ans, name, iam) {
+  iam = iam || [];
+  shared = { ans, name, iam };
   const who = name || "Your partner";
   const mine = answeredCount(myAns()) > 0;
   const r = $("#results");
@@ -1366,7 +1439,8 @@ function renderShared(ans, name) {
     <div class="rtop"><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>${themeBtn()}</div>
     <header class="rhead">
       <h1 class="display">${ov(esc(who) + "'s sheet")}</h1>
-      <p>${answeredCount(ans)} answers shared with you.</p>
+      ${iam.length ? `<p class="iam">${esc(who)} is a <b>${esc(iamText(iam))}</b></p>` : ""}
+      <p>${itemsAny(ans)} answers shared with you.</p>
     </header>
     ${tallyHtml(ans)}
     <div class="actions">
@@ -1380,12 +1454,13 @@ function renderShared(ans, name) {
     <div>${view === "answer" ? catMixHtml(ans) + byAnswerHtml(ans) : byCategoryHtml(ans, false)}</div>`;
   show("results");
   r.onclick = null;
-  r.querySelectorAll(".seg button").forEach(b => b.onclick = () => { view = b.dataset.v; renderShared(ans, name); });
-  if ($("#cmp")) $("#cmp").onclick = () => renderCompare(ans, name);
+  r.querySelectorAll(".seg button").forEach(b => b.onclick = () => { view = b.dataset.v; renderShared(ans, name, iam); });
+  if ($("#cmp")) $("#cmp").onclick = () => renderCompare(ans, name, iam);
   $("#own").onclick = () => { history.replaceState(null, "", location.pathname + location.search); mine ? renderResults() : renderIntro(); };
 }
 
-function renderCompare(theirs, name) {
+function renderCompare(theirs, name, iam) {
+  iam = iam || [];
   const who = name || "Partner";
   const groups = { both:[], yes:[], maybe:[] };
   for (const c of CATS) for (const [id, label] of c.items) {
@@ -1412,6 +1487,7 @@ function renderCompare(theirs, name) {
     <div class="rtop"><button class="iconbtn" id="cBack" type="button" aria-label="Back to ${esc(who)}'s sheet">${icon("back")}</button><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>${themeBtn()}</div>
     <header class="rhead">
       <h1 class="display">${ov("You &amp; " + esc(who))}</h1>
+      ${S.iam.length || iam.length ? `<p class="iam">${S.iam.length ? `You: <b>${esc(iamText(S.iam))}</b>` : ""}${S.iam.length && iam.length ? "<br>" : ""}${iam.length ? `${esc(who)}: <b>${esc(iamText(iam))}</b>` : ""}</p>` : ""}
       <p>Only what you both said yes to, or might. Anything either of you said no to, or skipped, stays hidden.</p>
     </header>
     ${sec("You both love", "g-3", groups.both, "No shared loves yet.")}
@@ -1420,7 +1496,7 @@ function renderCompare(theirs, name) {
     <p class="foot">In the right-hand tags, the first is your answer, the second is ${esc(who)}'s.</p>`;
   show("results");
   r.onclick = null;
-  $("#cBack").onclick = () => renderShared(theirs, name);
+  $("#cBack").onclick = () => renderShared(theirs, name, iam);
 }
 
 /* ============================================================
@@ -1479,7 +1555,13 @@ async function shareImage(ans, name) {
   ctx.fillStyle = "#e0207f"; ctx.fillText("INTO IT?", P, P + 99);
   const titleW = ctx.measureText("INTO IT?").width;
   ctx.font = '600 36px "Work Sans"'; ctx.fillStyle = "#1d1a2e";
-  ctx.fillText(name ? `${name}'s sheet` : "My sheet", P + titleW + 40, P + 99);
+  const nameText = name ? `${name}'s sheet` : "My sheet";
+  ctx.fillText(nameText, P + titleW + 40, P + 99);
+  if (S.iam.length) {
+    const nx = P + titleW + 40 + ctx.measureText(nameText).width;
+    ctx.font = '30px "Archivo Black"'; ctx.fillStyle = "#e0207f";
+    ctx.fillText(`  ·  I'M A ${iamText(S.iam).toUpperCase()}`, nx, P + 99);
+  }
   ctx.fillStyle = "#0078bf"; ctx.fillRect(P, HEAD - 40, W - P * 2, 4);
   // columns
   const ink = { 3:["#ff48b0","#1d1a2e"], 2:["#0078bf","#fffdf9"], 4:["#ffd3ea","#005f99"] };
@@ -1531,7 +1613,8 @@ async function shareImage(ans, name) {
 function route() {
   const p = new URLSearchParams(location.hash.slice(1));
   if (p.has("s")) {
-    try { renderShared(decode(p.get("s")), (p.get("n") || "").slice(0, 30)); return; }
+    const iam = (p.get("r") || "").split(".").filter(k => IAM_KEYS.includes(k));
+    try { renderShared(decode(p.get("s")), (p.get("n") || "").slice(0, 30), iam); return; }
     catch (e) { toast("That link looks broken. Ask for a fresh one."); }
   }
   renderIntro();
