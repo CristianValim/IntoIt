@@ -64,6 +64,8 @@ document.documentElement.dataset.theme=t})();
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overscroll-behavior:none}
+/* no double-tap zoom (fast taps in Quick pick); pinch zoom still works */
+html{touch-action:manipulation}
 body{
   background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--body);
   -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
@@ -209,7 +211,10 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .qtag.a-1{color:var(--ink-2)}
 .qtag.pop{animation:pop .22s var(--ease)}
 @keyframes pop{50%{transform:scale(1.08)}}
-.picknav{position:sticky;bottom:0;display:grid;grid-template-columns:auto 1fr;gap:10px;padding:12px 0 max(4px,env(safe-area-inset-bottom));background:var(--paper);margin-top:auto}
+.picknav{position:sticky;bottom:0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;padding:12px 0 max(4px,env(safe-area-inset-bottom));background:var(--paper);margin-top:auto}
+.picknav #pickRest{grid-column:1/-1;justify-self:center;min-height:36px}
+.qtags.demo{margin-bottom:12px}
+.qtags.demo .qtag{min-height:0;font-size:13px;padding:6px 9px}
 .itemdlg h2{font-size:clamp(30px,9vw,42px);margin:4px 0 8px}
 .itemdlg .caps{color:var(--blue)}
 .itemdlg .itemdesc{color:var(--ink-2);font-size:15px;margin-bottom:12px}
@@ -505,8 +510,24 @@ details.group:not([open]){padding-bottom:6px}
   <div class="picknav">
     <button class="btn small" id="pickPrev" type="button"><svg class="i"><use href="#i-back"/></svg>Back</button>
     <button class="btn primary" id="pickNext" type="button"></button>
+    <button class="link" id="pickRest" type="button">Make the rest No and see my sheet</button>
   </div>
 </main>
+
+<dialog class="bodydlg whodlg pickhint" id="pickhint" aria-labelledby="pickhintT">
+  <p class="caps">Quick pick</p>
+  <h2 class="display" id="pickhintT">Tap, tap, tap</h2>
+  <p>Tap a tag more than once to choose how much:</p>
+  <div class="qtags demo" aria-hidden="true">
+    <span class="qtag a-2">1 tap<em>Yes</em></span>
+    <span class="qtag a-3">2 taps<em>Love it</em></span>
+    <span class="qtag a-4">3 taps<em>If they want</em></span>
+    <span class="qtag a-0">4 taps<em>Clear</em></span>
+  </div>
+  <p>Tags marked <b>+</b> ask who it's for first.</p>
+  <p><b>Anything you leave blank counts as No</b> when you move to the next category. You can change it later.</p>
+  <button class="btn primary" id="pickhintOk" type="button">Got it</button>
+</dialog>
 
 <dialog class="bodydlg itemdlg" id="itemdlg" aria-labelledby="itemT">
   <p class="caps" id="itemCat"></p>
@@ -839,6 +860,16 @@ function beginPick() {
   pickI = Math.max(0, Math.min(pickI, cats.length - 1));
   if (first > -1 && pickI === 0) pickI = first;
   renderPick(); show("pick");
+  if (!S.seenPick) $("#pickhint").showModal();
+}
+$("#pickhintOk").onclick = () => closeCard($("#pickhint"));
+$("#pickhint").addEventListener("close", () => { S.seenPick = true; save(); });
+/* blanks count as No once you move on */
+function blanksToNo(cats) {
+  let n = 0;
+  for (const c of cats) for (const s of mySlots(c.id)) if (!S.answers[s]) { S.answers[s] = 1; n++; }
+  if (n) { dirtyDeck(); save(); }
+  return n;
 }
 /* answers changed outside the swipe deck: rebuild its queue next time it starts */
 const dirtyDeck = () => { S.queue = []; S.pos = 0; S.hist = []; };
@@ -865,13 +896,14 @@ function renderPick() {
   $("#pickbar").style.width = ((pickI + 1) / cats.length * 100).toFixed(1) + "%";
   $("#pickTitle").className = "display ov"; $("#pickTitle").dataset.t = c.name; $("#pickTitle").textContent = c.name;
   $("#pickHow").textContent = c.roles
-    ? `Tap a single tag to cycle Yes, Love it, If they want. Tags marked + ask who: ${c.roles[0][0].toLowerCase()}, ${c.roles[1][0].toLowerCase()} or both. Leave the rest.`
-    : "Tap what you're into. Tap again for Love it, then If they want, then clear. Leave the rest.";
+    ? `Tap a single tag to cycle Yes, Love it, If they want. Tags marked + ask who: ${c.roles[0][0].toLowerCase()}, ${c.roles[1][0].toLowerCase()} or both. Blanks count as No.`
+    : "Tap what you're into. Tap again for Love it, then If they want, then clear. Blanks count as No.";
   $("#pickDesc").textContent = pickDesc ? "Hide descriptions" : "Show descriptions";
   $("#pickDesc").setAttribute("aria-pressed", pickDesc);
   $("#qtags").innerHTML = c.items.map(([id, label, desc]) => tagHtml(c, id, label, desc)).join("");
   $("#pickPrev").disabled = pickI === 0;
   $("#pickNext").textContent = pickI < cats.length - 1 ? `Next: ${cats[pickI + 1].name}` : "Done · see my sheet";
+  $("#pickRest").hidden = pickI >= cats.length - 1;
 }
 $("#qtags").addEventListener("click", e => {
   const b = e.target.closest(".qtag"); if (!b) return;
@@ -888,8 +920,15 @@ $("#qtags").addEventListener("click", e => {
 $("#pickDesc").onclick = () => { pickDesc = !pickDesc; renderPick(); };
 $("#pickPrev").onclick = () => { if (pickI > 0) { pickI--; renderPick(); scrollTo(0, 0); } };
 $("#pickNext").onclick = () => {
-  if (pickI < pickCats().length - 1) { pickI++; renderPick(); scrollTo(0, 0); }
+  const cats = pickCats();
+  blanksToNo([cats[pickI]]);
+  if (pickI < cats.length - 1) { pickI++; renderPick(); scrollTo(0, 0); }
   else { pickI = 0; renderResults(); }
+};
+$("#pickRest").onclick = () => {
+  const cats = pickCats(), n = blanksToNo(cats.slice(pickI));
+  pickI = 0; renderResults();
+  toast(n ? `Marked ${n} blank answers as No.` : "Nothing left blank.");
 };
 $("#pickHome").onclick = () => renderIntro();
 $("#pickList").onclick = () => renderResults();
