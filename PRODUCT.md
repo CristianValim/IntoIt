@@ -12,7 +12,7 @@ Static HTML/CSS/JS in a single `index.html`, no build step, no backend. Deployed
 
 ## Users
 
-Adults (18+) exploring sexual preferences, alone or with a partner, mostly on their phone, often in a private moment. They want to say what they are into, and what they are not, without an awkward conversation.
+Adults (18+) exploring sexual preferences, alone or with a partner, mostly on their phone, often in a private moment. They want to say what they are into, and what they are not, without an awkward conversation. This is a queer app: never assume relationships are heterosexual, or that gender predicts anatomy. Wording stays neutral about genders and pairings; body-specific questions go by the pole/hole pick, never by gender.
 
 ## Product Purpose
 
@@ -33,7 +33,7 @@ Preference sheets are usually a dense grid of radio rows. This product uses one 
 
 - Used one-handed on a phone; desktop must also work (buttons and arrow keys).
 - Items with two roles (Giving/Receiving, Self/Partner, Dom/Sub, etc.) are answered per role.
-- Before starting, the person picks "I have a: pole / hole". Role slots that don't fit that body (e.g. receiving a blowjob with a hole, receiving cunnilingus with a pole) are left out of the deck, the sheet and the share link. Rules live in `NEEDS` in index.html.
+- Before starting, the person picks "I have a: pole / hole". Role slots that don't fit that body (e.g. receiving a blowjob with a hole, receiving cunnilingus with a pole). Only acts that need that body are filtered: anyone can penetrate (fingers, toys, strap-on), give oral to any body, and so on are left out of the deck, the sheet and the share link. Rules live in `NEEDS` in index.html.
 - Answers persist in the browser (localStorage).
 - Sharing: (1) a generated image of the results grouped by answer (Love it, Yes, If my partner wants, No), shared through the phone share sheet or downloaded; (2) a link that opens a read-only results dashboard, with answers encoded in the URL (no server). A person with their own answers can compare with a partner's link.
 
