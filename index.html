@@ -179,6 +179,28 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .resetdlg h2{font-size:clamp(32px,10vw,44px);margin:4px 0 12px}
 .resetdlg > p:not(.caps){margin-bottom:18px;font-size:16px}
 .resetbtns{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+#pick{display:flex;flex-direction:column;gap:16px}
+#quick{width:100%}
+.phead h1{font-size:clamp(36px,11vw,58px);margin-top:4px}
+.phead p:not(.caps){margin-top:8px;color:var(--ink-2);font-size:15px;max-width:42ch}
+.phead .caps{color:var(--blue)}
+.phead .link{margin-top:4px;padding:0;min-height:36px}
+.qtags{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.qtag{border:2px solid var(--blue);background:var(--sheet);color:var(--ink);min-height:46px;padding:8px 12px;font-weight:600;font-size:15px;line-height:1.25;text-align:left;max-width:100%;transition:transform .12s var(--ease),background-color .15s}
+.qtag:active{transform:scale(.96)}
+.qtag em{display:block;font-style:normal;font-family:var(--display);font-size:10px;letter-spacing:.05em;text-transform:uppercase;margin-top:3px}
+.qtag small{display:block;font-weight:500;font-size:13px;margin-top:3px;opacity:.85}
+.qtag.a-0 em{color:var(--blue)}
+.qtag.multi.a-0 em::after{content:" +"}
+.qtag.a-1{color:var(--ink-2)}
+.qtag.pop{animation:pop .22s var(--ease)}
+@keyframes pop{50%{transform:scale(1.08)}}
+.picknav{position:sticky;bottom:0;display:grid;grid-template-columns:auto 1fr;gap:10px;padding:12px 0 max(4px,env(safe-area-inset-bottom));background:var(--paper);margin-top:auto}
+.itemdlg h2{font-size:clamp(30px,9vw,42px);margin:4px 0 8px}
+.itemdlg .caps{color:var(--blue)}
+.itemdlg .itemdesc{color:var(--ink-2);font-size:15px;margin-bottom:12px}
+.itemdlg .editor{margin:0 0 16px}
+.itemdlg .btn{width:100%;margin-bottom:6px}
 .bodydlg #bodyclose{display:block;margin:6px auto 0}
 .field input[type=text]{width:100%;min-height:52px;border:var(--rule);background:var(--sheet);padding:0 14px;font-size:17px;border-radius:0}
 .field input::placeholder{color:var(--hint)}
@@ -409,6 +431,7 @@ details.group:not([open]){padding-bottom:6px}
   <div class="go">
     <p class="err" id="goerr" hidden></p>
     <button class="btn primary" id="start" type="button">Start swiping</button>
+    <button class="btn" id="quick" type="button">Quick pick · tap what you're into</button>
     <div class="row" id="resumeRow" hidden>
       <button class="btn small" id="toResults" type="button"><svg class="i"><use href="#i-list"/></svg>My sheet</button>
       <button class="btn small" id="restart" type="button">Start over</button>
@@ -447,6 +470,37 @@ details.group:not([open]){padding-bottom:6px}
     <button class="tab a-2" data-a="2" type="button"><svg class="i"><use href="#i-check"/></svg><span>Yes</span></button>
   </div>
 </main>
+
+<!-- QUICK PICK: one category per screen, tap what you're into -->
+<main id="pick" class="screen" hidden>
+  <div class="bar">
+    <button class="iconbtn" id="pickHome" type="button" aria-label="Back to start"><svg class="i"><use href="#i-back"/></svg></button>
+    <span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>
+    <span class="count" id="pickCount"></span>
+    <button class="iconbtn themebtn" type="button" aria-label="Switch light or dark"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button>
+    <button class="iconbtn" id="pickList" type="button" aria-label="See my sheet"><svg class="i"><use href="#i-list"/></svg></button>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="pickbar"></i></div>
+  <header class="phead">
+    <p class="caps">Quick pick</p>
+    <h1 class="display" id="pickTitle"></h1>
+    <p id="pickHow"></p>
+    <button class="link" id="pickDesc" type="button" aria-pressed="false">Show descriptions</button>
+  </header>
+  <div class="qtags" id="qtags"></div>
+  <div class="picknav">
+    <button class="btn small" id="pickPrev" type="button"><svg class="i"><use href="#i-back"/></svg>Back</button>
+    <button class="btn primary" id="pickNext" type="button"></button>
+  </div>
+</main>
+
+<dialog class="bodydlg itemdlg" id="itemdlg" aria-labelledby="itemT">
+  <p class="caps" id="itemCat"></p>
+  <h2 class="display" id="itemT"></h2>
+  <p class="itemdesc" id="itemDesc"></p>
+  <div class="editor" id="itemRoles"></div>
+  <button class="btn primary" id="itemDone" type="button">Done</button>
+</dialog>
 
 <!-- RESULTS / SHARED / COMPARE -->
 <main id="results" class="screen" hidden></main>
@@ -685,7 +739,7 @@ function toast(msg) {
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600);
 }
 function show(id) {
-  for (const s of ["intro","deck","results"]) $("#" + s).hidden = s !== id;
+  for (const s of ["intro","deck","pick","results"]) $("#" + s).hidden = s !== id;
   window.scrollTo(0, 0);
 }
 const slotLabel = s => { const d = SLOTS.get(s); return d.role ? `${d.label} · ${d.role[0].toLowerCase()}` : d.label; };
@@ -722,11 +776,11 @@ $("#allcats").onclick = () => { S.cats = S.cats.length === CATS.length ? [] : CA
 $("#name").addEventListener("input", e => { S.name = e.target.value.trim().slice(0, 30); save(); });
 /* body pick: a card shown when answering starts (or from "Change" on the intro) */
 /* body pick: a card over the deck, shown when swiping starts and no body is picked yet */
-let bodyPicked = false;
-function askBody() {
-  cards.forEach(el => el.remove()); cards.clear();
-  $("#count").textContent = ""; $("#progbar").style.width = "0";
-  show("deck");
+let bodyPicked = false, bodyNext = null;
+function askBody(next) {
+  bodyNext = next || beginSwipe;
+  if (bodyNext === beginPick) show("pick");
+  else { cards.forEach(el => el.remove()); cards.clear(); $("#count").textContent = ""; $("#progbar").style.width = "0"; show("deck"); }
   const dlg = $("#bodydlg");
   dlg.classList.remove("closing");
   document.querySelectorAll("#bodypick button").forEach(b => { b.classList.remove("picked"); b.setAttribute("aria-pressed", b.dataset.body === S.body); });
@@ -740,12 +794,123 @@ $("#bodypick").addEventListener("click", e => {
   document.querySelectorAll("#bodypick button").forEach(x => x.setAttribute("aria-pressed", x === b));
   bodyPicked = true;
   b.classList.add("picked"); dlg.classList.add("closing");
-  setTimeout(() => { dlg.close(); beginSwipe(); }, reduce ? 0 : 340);
+  setTimeout(() => { dlg.close(); bodyNext(); }, reduce ? 0 : 340);
 });
 $("#bodyclose").onclick = () => $("#bodydlg").close();
 /* closed without picking (Not now, Esc): back to the start page */
 $("#bodydlg").addEventListener("close", () => { if (!bodyPicked) renderIntro(); });
 $("#bodychange").onclick = () => askBody();
+$("#quick").onclick = () => {
+  const err = $("#goerr");
+  if (!S.adult) { err.textContent = "Please confirm you're 18 or older first."; err.hidden = false; return; }
+  if (!S.cats.length) { err.textContent = "Pick at least one category to cover."; err.hidden = false; return; }
+  beginPick();
+};
+
+/* ============================================================
+   QUICK PICK
+   One category per screen. Single items cycle on tap: nothing > Yes > Love it > If they want > nothing.
+   Two-role items open a small card with a row per role. Untouched items stay unanswered.
+   ============================================================ */
+let pickI = 0, pickDesc = false;
+const pickCats = () => CATS.filter(c => S.cats.includes(c.id) && mySlots(c.id).length);
+const itemSlots = (c, id) => (c.roles ? [id * 2, id * 2 + 1] : [id * 2]).filter(fits);
+const SHORT = { 1:"No", 2:"Yes", 3:"Love it", 4:"If they want" };
+const CYCLE = { 0:2, 1:2, 2:3, 3:4, 4:0 };
+function beginPick() {
+  if (!S.body) { askBody(beginPick); return; }
+  const cats = pickCats();
+  /* start at the first category that still has something unanswered */
+  const first = cats.findIndex(c => mySlots(c.id).some(s => !S.answers[s]));
+  pickI = Math.max(0, Math.min(pickI, cats.length - 1));
+  if (first > -1 && pickI === 0) pickI = first;
+  renderPick(); show("pick");
+}
+/* answers changed outside the swipe deck: rebuild its queue next time it starts */
+const dirtyDeck = () => { S.queue = []; S.pos = 0; S.hist = []; };
+function tagHtml(c, id, label, desc) {
+  const slots = itemSlots(c, id); if (!slots.length) return "";
+  const vals = slots.map(s => S.answers[s] || 0);
+  const multi = slots.length > 1;
+  const ink = vals.includes(3) ? 3 : vals.includes(2) ? 2 : vals.includes(4) ? 4 : vals.every(v => v === 1) ? 1 : 0;
+  let em = "";
+  if (multi) {
+    const parts = slots.map((s, k) => S.answers[s] && S.answers[s] !== 1 ? `${c.roles[k][0]} ${SHORT[S.answers[s]].toLowerCase()}` : "").filter(Boolean);
+    em = parts.length ? parts.join(" · ") : vals.every(v => v === 1) ? "Neither" : "Pick who";
+  } else {
+    const role = c.roles ? c.roles[SLOTS.get(slots[0]).ri][0] : "";
+    em = [role, vals[0] ? SHORT[vals[0]] : ""].filter(Boolean).join(" · ");
+  }
+  return `<button type="button" class="qtag a-${ink}${multi ? " multi" : ""}" data-item="${id}" aria-label="${esc(label)}${em ? ", " + esc(em) : ""}">${esc(label)}${em ? `<em>${esc(em)}</em>` : ""}${pickDesc && desc ? `<small>${esc(desc)}</small>` : ""}</button>`;
+}
+function renderPick() {
+  const cats = pickCats();
+  if (!cats.length) { renderIntro(); return; }
+  const c = cats[pickI];
+  $("#pickCount").textContent = `${pickI + 1} / ${cats.length}`;
+  $("#pickbar").style.width = ((pickI + 1) / cats.length * 100).toFixed(1) + "%";
+  $("#pickTitle").className = "display ov"; $("#pickTitle").dataset.t = c.name; $("#pickTitle").textContent = c.name;
+  $("#pickHow").textContent = c.roles
+    ? `Tap a single tag to cycle Yes, Love it, If they want. Tags marked + ask who: ${c.roles[0][0].toLowerCase()}, ${c.roles[1][0].toLowerCase()} or both. Leave the rest.`
+    : "Tap what you're into. Tap again for Love it, then If they want, then clear. Leave the rest.";
+  $("#pickDesc").textContent = pickDesc ? "Hide descriptions" : "Show descriptions";
+  $("#pickDesc").setAttribute("aria-pressed", pickDesc);
+  $("#qtags").innerHTML = c.items.map(([id, label, desc]) => tagHtml(c, id, label, desc)).join("");
+  $("#pickPrev").disabled = pickI === 0;
+  $("#pickNext").textContent = pickI < cats.length - 1 ? `Next: ${cats[pickI + 1].name}` : "Done · see my sheet";
+}
+$("#qtags").addEventListener("click", e => {
+  const b = e.target.closest(".qtag"); if (!b) return;
+  const c = pickCats()[pickI], id = +b.dataset.item, slots = itemSlots(c, id);
+  if (slots.length > 1) { openItem(c, id); return; }
+  const s = slots[0], next = CYCLE[S.answers[s] || 0];
+  if (next) S.answers[s] = next; else delete S.answers[s];
+  dirtyDeck(); save();
+  const item = c.items.find(x => x[0] === id);
+  b.outerHTML = tagHtml(c, ...item);
+  const nb2 = $(`.qtag[data-item="${id}"]`); nb2.classList.add("pop"); nb2.focus();
+  if (navigator.vibrate) navigator.vibrate(6);
+});
+$("#pickDesc").onclick = () => { pickDesc = !pickDesc; renderPick(); };
+$("#pickPrev").onclick = () => { if (pickI > 0) { pickI--; renderPick(); scrollTo(0, 0); } };
+$("#pickNext").onclick = () => {
+  if (pickI < pickCats().length - 1) { pickI++; renderPick(); scrollTo(0, 0); }
+  else { pickI = 0; renderResults(); }
+};
+$("#pickHome").onclick = () => renderIntro();
+$("#pickList").onclick = () => renderResults();
+
+/* two-role item card */
+let itemOpen = null;
+function openItem(c, id) {
+  itemOpen = { c, id };
+  const item = c.items.find(x => x[0] === id);
+  $("#itemCat").textContent = c.name;
+  $("#itemT").textContent = item[1];
+  $("#itemDesc").textContent = item[2] || "";
+  $("#itemDesc").hidden = !item[2];
+  renderItemRoles();
+  const d = $("#itemdlg"); d.classList.remove("closing"); d.showModal();
+}
+function renderItemRoles() {
+  const { c, id } = itemOpen;
+  $("#itemRoles").innerHTML = itemSlots(c, id).map(s => { const r = c.roles[SLOTS.get(s).ri];
+    return `<div><div class="rl">${esc(r[0])} · ${esc(r[1])}</div><div class="opts">${ORDER.map(a =>
+      `<button type="button" class="a-${a}" data-set="${s}" data-a="${a}" aria-pressed="${S.answers[s] === a}">${a === 4 ? "If they want" : ANS[a].label}</button>`).join("")}</div></div>`; }).join("");
+}
+$("#itemRoles").addEventListener("click", e => {
+  const b = e.target.closest("[data-set]"); if (!b) return;
+  const s = +b.dataset.set, a = +b.dataset.a;
+  if (S.answers[s] === a) delete S.answers[s]; else S.answers[s] = a;
+  dirtyDeck(); save(); renderItemRoles();
+});
+$("#itemDone").onclick = () => closeCard($("#itemdlg"));
+$("#itemdlg").addEventListener("close", () => {
+  if (!itemOpen) return;
+  const { c, id } = itemOpen; itemOpen = null;
+  const item = c.items.find(x => x[0] === id), old = $(`.qtag[data-item="${id}"]`);
+  if (old) { old.outerHTML = tagHtml(c, ...item); $(`.qtag[data-item="${id}"]`).classList.add("pop"); }
+});
 $("#adult").addEventListener("change", e => { S.adult = e.target.checked; save(); });
 $("#start").onclick = () => {
   const err = $("#goerr");
