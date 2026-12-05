@@ -38,6 +38,8 @@ Preference sheets are usually a dense grid of radio rows. This product uses one 
 - After the body card, an optional multi-select "I'm a…" card: Dom, Sub, Switch (in charge) and Top, Bottom, Vers, Side, Giver (in bed). It is a self-label shown on the sheet, the share image, the link (`r=`) and the compare; it never filters or pre-fills questions.
 - Counts are in items (cards), not per-role answers, everywhere: deck counter, intro, results.
 - Languages: English and Brazilian Portuguese (pt-BR). The device's first preferred language picks it; an EN/PT button on the start page and results flips it and is remembered on the device. Portuguese uses neutral language (elu/delu, -e endings: curiose, parceire, ambes, penetrade). Pole / hole stay as is; back door is "porta dos fundos"; Top / Bottom / Vers are Ative / Passive / Versátil. Links carry ids, so EN and PT sheets compare with each other. Translations live in the LANGUAGE block of index.html (PT_UI, PT_TF and the per-id content map); a new item needs its Portuguese label and description there too.
+- Discreet mode: tapping the INTO IT? title on any screen covers it with plain paper and gives the tab a neutral title (Notes / Notas); tap the cover to come back. Keys are ignored while covered.
+- Quick pick has its own undo (button, Z or Backspace), including undoing a Next that filled blanks with No.
 - Answers persist in the browser (localStorage).
 - Sharing: (1) a generated image of the results grouped by answer (Love it, Yes, Curious, No), shared through the phone share sheet or downloaded; (2) a link that opens a read-only results dashboard, with answers encoded in the URL (no server). A person with their own answers can compare with a partner's link.
 
