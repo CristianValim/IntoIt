@@ -1512,7 +1512,7 @@ async function shareImage(ans, name) {
   const cv = document.createElement("canvas");
   const ctx = cv.getContext("2d");
   const F_ITEM = '500 27px "Work Sans"', F_ROLE = '500 21px "Work Sans"', F_CAT = '21px "Archivo Black"';
-  const LH = 38, SEP = "  ·  ";
+  const LH = 38, SEP = "  ·  ", F_RUN = '17px "Archivo Black"';
   // column widths follow how much text each column holds
   const weight = cols.map(c => c.groups.reduce((n, g) => n + g.entries.reduce((m, e) => m + e.label.length + 6, 0) + 14, 0));
   const totalW = W - P * 2 - GAP * (cols.length - 1);
@@ -1525,17 +1525,24 @@ async function shareImage(ans, name) {
     ops.push({ t:"label", y }); y += 92;
     for (const g of col.groups) {
       ops.push({ t:"cat", y, text:g.cat.name.toUpperCase() }); y += 34;
-      let x = 0, lineY = y;
-      g.entries.forEach((e, i) => {
-        ctx.font = F_ITEM; const lw = ctx.measureText(e.label).width;
-        ctx.font = F_ROLE; const rw = e.role ? ctx.measureText(" " + e.role).width : 0;
-        ctx.font = F_ITEM; const sw = i ? ctx.measureText(SEP).width : 0;
-        if (x + sw + lw + rw > cw && x > 0) { x = 0; lineY += LH; }
-        else if (i) { ops.push({ t:"sep", x, y:lineY }); x += sw; }
-        ops.push({ t:"item", x, y:lineY, label:e.label, role:e.role, lw });
-        x += lw + rw;
+      /* items grouped by role inside the category: the role is said once, as a run-in label, not after every item */
+      const order = g.cat.roles ? [g.cat.roles[0][0].toLowerCase(), g.cat.roles[1][0].toLowerCase(), "both"] : [""];
+      let lineY = y;
+      order.forEach(role => {
+        const es = g.entries.filter(e => e.role === role); if (!es.length) return;
+        let x = 0, indent = 0;
+        if (role) { ctx.font = F_RUN; const rw = ctx.measureText(role.toUpperCase()).width; ops.push({ t:"run", x, y:lineY, text:role.toUpperCase() }); x = indent = rw + 14; }
+        es.forEach((e, i) => {
+          ctx.font = F_ITEM; const lw = ctx.measureText(e.label).width;
+          const sw = i ? ctx.measureText(SEP).width : 0;
+          if (x + sw + lw > cw && x > indent) { x = indent; lineY += LH; }
+          else if (i) { ops.push({ t:"sep", x, y:lineY }); x += sw; }
+          ops.push({ t:"item", x, y:lineY, label:e.label, lw });
+          x += lw;
+        });
+        lineY += LH;
       });
-      y = lineY + LH + 18;
+      y = lineY + 18;
     }
     return { ops, h:y };
   }
@@ -1581,11 +1588,14 @@ async function shareImage(ans, name) {
         ctx.fillStyle = ink[c.a][1]; ctx.fillText(label, cx + 14, y + 28 + fs * .4);
       } else if (op.t === "cat") {
         ctx.font = F_CAT; ctx.fillStyle = "#0078bf"; ctx.fillText(op.text, cx, y + 20);
+      } else if (op.t === "run") {
+        ctx.font = F_RUN; const rw = ctx.measureText(op.text).width;
+        ctx.fillStyle = "#ffd3ea"; ctx.fillRect(cx + op.x - 4, y + 5, rw + 8, 28);
+        ctx.fillStyle = "#c0136a"; ctx.fillText(op.text, cx + op.x, y + 26);
       } else if (op.t === "sep") {
         ctx.font = F_ITEM; ctx.fillStyle = "#e0207f"; ctx.fillText(SEP, cx + op.x, y + 28);
       } else {
         ctx.font = F_ITEM; ctx.fillStyle = "#1d1a2e"; ctx.fillText(op.label, cx + op.x, y + 28);
-        if (op.role) { ctx.font = F_ROLE; ctx.fillStyle = "#4a4560"; ctx.fillText(" " + op.role, cx + op.x + op.lw, y + 28); }
       }
     }
     cx += cw + GAP;
