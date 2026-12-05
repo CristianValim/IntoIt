@@ -102,7 +102,9 @@ body{
 .themebtn .moon{display:none}
 :root[data-theme=dark] .themebtn .sun{display:none}
 :root[data-theme=dark] .themebtn .moon{display:block}
-.mast .themebtn{position:absolute;top:0;right:-10px}
+.mast .themebtn{position:absolute;top:0;right:34px}
+.mast .langbtn{position:absolute;top:0;right:-10px}
+.langbtn{font-family:var(--display);font-size:13px;letter-spacing:.04em;color:var(--blue)}
 ::-webkit-scrollbar{width:10px}
 ::-webkit-scrollbar-track{background:var(--paper)}
 ::-webkit-scrollbar-thumb{background:var(--blue)}
@@ -434,7 +436,7 @@ details.group:not([open]){padding-bottom:6px}
 <main id="intro" class="screen" hidden>
   <header class="mast">
     <div class="dots" aria-hidden="true"></div>
-    <button class="iconbtn themebtn" type="button" aria-label="Switch light or dark"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button>
+    <button class="iconbtn themebtn" type="button" aria-label="Switch light or dark"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button><button class="iconbtn langbtn" type="button" aria-label="Language">EN</button>
     <h1 class="display"><span class="ov" data-t="Into">Into</span><span class="ov b" data-t="it?">it?</span></h1>
     <p>Swipe through the list and say what you're into, and what you're not. Then share it with a partner.</p>
   </header>
@@ -701,6 +703,43 @@ const ORDER = [3,2,4,1];
 const DIR = { up:3, right:2, down:4, left:1 };
 
 /* slot = itemId*2 + roleIndex. Lookup of everything a slot needs. */
+/* ============================================================
+   LANGUAGE: English or Brazilian Portuguese (neutral language: elu/delu, -e endings).
+   Picked from the device's first preferred language; the EN/PT button overrides it and is remembered.
+   Content is translated in place by id (links carry ids, so EN and PT sheets compare fine);
+   static and rendered UI text is swapped through a dictionary; sentences with values go through tf().
+   ============================================================ */
+const LANG = (() => {
+  let l = null; try { l = localStorage.getItem("intoit-lang"); } catch (e) {}
+  if (l !== "pt" && l !== "en") l = /^pt/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "pt" : "en";
+  return l;
+})();
+document.documentElement.lang = LANG === "pt" ? "pt-BR" : "en";
+const PT_UI = {"Switch to light mode":"Mudar pro modo claro","Switch to dark mode":"Mudar pro modo escuro","Switch light or dark": "Alternar claro ou escuro", "Swipe through the list and say what you're into, and what you're not. Then share it with a partner.": "Deslize pela lista e diga do que você curte e do que não curte. Depois, compartilhe com quem você quiser.", "How swiping works": "Como funciona o deslize", "Love it": "Amo", "No": "Não", "Yes": "Sim", "Curious": "Curiose", "One card": "Uma carta", "at a time": "de cada vez", "Name on your sheet": "Nome na sua ficha", "(optional)": "(opcional)", "A nickname is fine": "Pode ser um apelido", "Change": "Mudar", "What to cover": "O que incluir", "Select all": "Selecionar tudo", "Clear all": "Limpar tudo", "I'm 18 or older, and I'm filling this in for myself.": "Tenho 18 anos ou mais e estou respondendo por mim.", "Start swiping": "Começar a deslizar", "Answer the rest": "Responder o resto", "Quick pick · tap what you're into": "Escolha rápida · toque no que você curte", "My sheet": "Minha ficha", "Start over": "Recomeçar", "Your answers stay on this device. Nothing is sent anywhere unless you share it.": "Suas respostas ficam neste dispositivo. Nada é enviado a lugar nenhum, a menos que você compartilhe.", "Back to start": "Voltar ao início", "Undo last card": "Desfazer a última carta", "See my sheet": "Ver minha ficha", "Skip for now": "Pular por agora", "Skip this category": "Pular esta categoria", "Answer": "Responder", "Quick pick": "Escolha rápida", "Show descriptions": "Mostrar descrições", "Hide descriptions": "Esconder descrições", "Back": "Voltar", "Make the rest No and see my sheet": "Marcar o resto como Não e ver minha ficha", "Done · see my sheet": "Concluir · ver minha ficha", "Before you start": "Antes de começar", "Pick any that fit, or none. It only goes on your sheet; every question still shows.": "Escolha quantos quiser, ou nenhum. Só aparece na sua ficha; todas as perguntas continuam aparecendo.", "In charge": "No comando", "In bed": "Na cama", "Done": "Concluir", "Skip": "Pular", "Tap, tap, tap": "Toque, toque, toque", "Tap a tag more than once to choose how much:": "Toque mais de uma vez numa etiqueta pra escolher o quanto:", "1 tap": "1 toque", "2 taps": "2 toques", "3 taps": "3 toques", "4 taps": "4 toques", "Clear": "Limpar", "Tags marked": "Etiquetas com", "ask who it's for first.": "perguntam primeiro pra quem é.", "Anything you leave blank counts as No": "O que ficar em branco conta como Não", "when you move to the next category. You can change it later.": "quando você passar pra próxima categoria. Dá pra mudar depois.", "Got it": "Entendi", "I have a": "Eu tenho", "Pole": "Pole", "Hole": "Hole", "Both / show me everything": "Os dois / mostrar tudo", "So you only get the questions that fit your body. You can change it from the start page.": "Assim você só recebe as perguntas que fazem sentido pro seu corpo. Dá pra mudar na página inicial.", "Not now": "Agora não", "New kind of card": "Novo tipo de carta", "Who's it for?": "Pra quem é?", "Some things can go either way. For those, you first swipe": "Algumas coisas valem pros dois lados. Nesses casos, primeiro você desliza", "who": "pra quem", "it's for:": "é:", "How the who cards work": "Como funcionam as cartas de quem", "Me / giving": "Eu / fazendo", "Neither": "Ninguém", "Who?": "Quem?", "Both": "Ambes", "both": "ambes", "Partner / receiving": "Parceire / recebendo", "The card names the two sides. Pick anyone and the next card asks how much you're into it, as usual.": "A carta mostra os dois lados. Escolhendo alguém, a próxima carta pergunta o quanto você curte, como sempre.", "Clear your sheet?": "Limpar sua ficha?", "This clears all your answers, your name and your pole / hole pick. It can't be undone.": "Isso apaga todas as suas respostas, seu nome e sua escolha de pole / hole. Não dá pra desfazer.", "Clear and start over": "Limpar e recomeçar", "Keep my sheet": "Manter minha ficha", "Category mix": "Mistura por categoria", "Nothing here yet.": "Nada aqui ainda.", "Share image": "Compartilhar imagem", "Copy link": "Copiar link", "By answer": "Por resposta", "By category": "Por categoria", "No answers yet. Swipe a few cards and your sheet fills in here.": "Nenhuma resposta ainda. Deslize algumas cartas e sua ficha aparece aqui.", "Answers live only in this browser. The link and image carry a copy of them; anyone you send them to can see them.": "As respostas ficam só neste navegador. O link e a imagem levam uma cópia; quem receber consegue ver.", "Compare with mine": "Comparar com a minha", "Back to my sheet": "Voltar pra minha ficha", "Make my own sheet": "Fazer minha ficha", "You both love": "Ambes amam", "You're both into": "Ambes curtem", "Worth exploring": "Vale explorar", "No shared loves yet.": "Nenhum amor em comum ainda.", "Only what you both said yes to, or are curious about. Anything either of you said no to, or skipped, stays hidden.": "Só o que ambes disseram sim, ou têm curiosidade. O que qualquer pessoa disse não, ou pulou, fica escondido.", "Nothing left blank.": "Nada ficou em branco.", "Please confirm you're 18 or older first.": "Confirme primeiro que você tem 18 anos ou mais.", "Pick at least one category to cover.": "Escolha pelo menos uma categoria.", "You've answered everything here.": "Você já respondeu tudo aqui.", "Cleared. Fresh sheet.": "Pronto, ficha limpa.", "That's the whole stack. Here's your sheet.": "Acabaram as cartas. Aqui está sua ficha.", "Link copied. Send it to your partner.": "Link copiado. Mande pra quem você quiser.", "Copy this link:": "Copie este link:", "Printing your sheet…": "Imprimindo sua ficha…", "Answer a few cards with Love it, Yes or Curious first.": "Responda algumas cartas com Amo, Sim ou Curiose primeiro.", "Image saved.": "Imagem salva.", "That link looks broken. Ask for a fresh one.": "Esse link parece quebrado. Peça um novo.", "My Into It? sheet": "Minha ficha no Into It?", "Showing every question": "Mostrando todas as perguntas", "Pick who": "Escolha quem", "Language": "Idioma"};
+const PT_TF = {"Continue · {n} left": "Continuar · faltam {n}", "Tap a single tag to cycle Yes, Love it, Curious. Tags marked + ask who: {a}, {b} or both. Blanks count as No.": "Toque numa etiqueta pra alternar entre Sim, Amo e Curiose. Etiquetas com + perguntam quem: {a}, {b} ou ambes. O que ficar em branco conta como Não.", "Tap what you're into. Tap again for Love it, then Curious, then clear. Blanks count as No.": "Toque no que você curte. Toque de novo pra Amo, depois Curiose, depois limpar. O que ficar em branco conta como Não.", "Next: {cat}": "Próxima: {cat}", "Marked {n} blank answers as No.": "{n} respostas em branco marcadas como Não.", "{a} or {b}, both, or neither": "{a} ou {b}, ambes ou ninguém", "{role} · how into it?": "{role} · o quanto você curte?", "Skipped {cat}. You can come back to it later.": "{cat} pulada. Dá pra voltar depois.", "{name}'s sheet": "Ficha de {name}", "Your sheet": "Sua ficha", "I'm a {x}": "Sou {x}", "{who} is a {x}": "{who} é {x}", "{n} of {total} answered.": "{n} de {total} respondidas.", " Tap any item under “By category” to change it.": " Toque em qualquer item em “Por categoria” pra mudar.", "Keep swiping · {n} left": "Continuar deslizando · faltam {n}", "{n} answers shared with you.": "{n} respostas compartilhadas com você.", "Your partner": "Parceire", "Partner": "Parceire", "You: {a} · {who}: {b}": "Você: {a} · {who}: {b}", "Both: {r}": "Ambes: {r}", "You &amp; {who}": "Você &amp; {who}", "You:": "Você:", "In the right-hand tags, the first is your answer, the second is {who}'s.": "Nas etiquetas à direita, a primeira é a sua resposta e a segunda é de {who}.", "Back to {who}'s sheet": "Voltar pra ficha de {who}", "Make your own: ": "Faça a sua: ", "I'M A": "SOU", "{label}, who is it for?": "{label}, pra quem é?"};
+const t = s => LANG === "pt" && PT_UI[s] != null ? PT_UI[s] : s;
+const tf = (s, v = {}) => (LANG === "pt" && PT_TF[s] != null ? PT_TF[s] : s).replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k] : m);
+if (LANG === "pt") {
+  const CN = {"intimacy": "Intimidade", "clothing": "Roupas & Visual", "groupings": "Configurações de grupo", "digital": "Digital & À distância", "general": "Preliminares & Oral", "penetration": "Penetração & Inserção", "positions": "Posições & Situações", "butt": "Coisas de bunda", "restrictive": "Amarras & Imobilização", "toys": "Brinquedos & Aparelhos", "domination": "Dinâmicas de poder & BDSM", "scenarios": "Roleplay & Cenários", "taboo": "Fantasias tabu & Cenários", "fluids": "Fluidos & Funções do corpo", "touch": "Toque & Sensação", "pain": "Dor & Impacto"}, RP = {"give": [["Fazendo", "Você faz"], ["Recebendo", "Fazem em você"]], "wear": [["Você", "Você usa"], ["Parceire", "Parceire usa"]], "bind": [["Você", "Em você"], ["Parceire", "Em parceire"]], "toys": [["Em você", "Usado em você"], ["Em outres", "Você usa em alguém"]], "dom": [["Como Dom", "Você está no comando"], ["Como Sub", "Você entrega o controle"]], "scen": [["No centro", "Você é o foco"], ["Participando", "Você participa"]], "tabu": [["Participando", "Você participa"], ["Observando", "Você assiste, lê ou imagina"]], "surr": [["Você", "Você no papel"], ["Observando", "Assistindo ou na fantasia"]], "touch": [["Quem faz", "Você faz"], ["Quem recebe", "Fazem em você"]]}, IT = {"1": ["Romance / Carinho", null], "2": ["Abraços", null], "3": ["Beijos (corpo)", "Beijos em qualquer lugar, menos na boca."], "4": ["Beijos (boca)", null], "5": ["Conchinha", "Deitar juntinho, uma pessoa encaixada atrás da outra."], "6": ["Usar nomes reais", "Nomes reais em vez de apelidos ou papéis."], "7": ["Dormir junto", "Passar a noite com a pessoa."], "8": ["Sexo de roupa", null], "9": ["Lingerie", null], "10": ["Meias finas", "Meias finas nas pernas, às vezes com cinta-liga."], "11": ["Salto alto", null], "12": ["Couro", null], "13": ["Látex", "Roupa de borracha justa e brilhante."], "14": ["Uniformes", "Uniformes de trabalho ou de serviço, ou qualquer visual de uniforme."], "15": ["Cosplay", "Se vestir como uma personagem."], "16": ["Brincar com expressão de gênero", "Brincar com roupas e estilos fora da sua expressão de gênero do dia a dia."], "17": ["Roupa formal", "Ternos, roupas de gala, produção caprichada."], "148": ["A dois", "Você e mais uma pessoa."], "149": ["A três", "Você e mais duas pessoas."], "150": ["A quatro", "Você e mais três pessoas."], "151": ["Parcerias do mesmo gênero", "Pessoas que compartilham o seu gênero."], "152": ["Parcerias de outro gênero", "Pessoas de um gênero diferente do seu."], "23": ["Orgia", "Sexo em grupo com várias pessoas ao mesmo tempo."], "153": ["Sexting", "Mensagens picantes de lá pra cá."], "154": ["Sexo por câmera", "Gozar junto numa chamada de vídeo."], "155": ["Troca de nudes", "Mandar e receber fotos nuas."], "24": ["Estimulação manual", "Usar as mãos no pole ou no hole de alguém."], "25": ["Oral (pole)", "Sexo oral num pole."], "26": ["Garganta profunda", "Levar um pole até o fundo da garganta."], "27": ["Engolir", "Engolir o gozo."], "28": ["Gozar no rosto", "Terminar no rosto de alguém."], "29": ["Oral (hole)", "Sexo oral num hole."], "30": ["Sentar no rosto", "Sentar no rosto de alguém pro oral."], "31": ["Edging", "Levar alguém quase até o orgasmo e parar."], "32": ["Provocação", null], "33": ["Strip-tease", "Tirar a roupa pra alguém, devagar, como um show."], "34": ["Masturbação mútua", "Cada pessoa se tocando, lado a lado."], "35": ["Autodepreciação", "Se rebaixar, por escolha, porque isso te excita."], "156": ["Cuspir na boca", "Cuspir na boca de alguém."], "157": ["Cuspir", "Cuspir no corpo ou no rosto de alguém."], "36": ["Penetração", "Penetrar ou ser penetrade, com qualquer parte do corpo."], "37": ["Penetração com strap-on", "Penetração com um dildo preso num arnês."], "38": ["Sem camisinha", "Penetração sem camisinha."], "39": ["Massagem genital tântrica", "Massagem lenta e consciente num hole, por dentro e por fora."], "40": ["Dedada", "Penetração com os dedos."], "41": ["Inserção de objetos", "Inserir coisas seguras pro corpo que não são brinquedos sexuais."], "42": ["Fisting", "Inserir a mão inteira."], "53": ["Dupla penetração", "Duas penetrações ao mesmo tempo, em qualquer combinação."], "145": ["Sounding", "Inserir uma haste lisa na uretra."], "43": ["Balanço sexual", "Sexo num balanço ou arnês que sustenta o corpo."], "44": ["Contra a parede", null], "45": ["69", "Oral mútuo ao mesmo tempo."], "46": ["Suspensão com corda / corrente", "Ser erguide do chão com cordas ou correntes."], "47": ["Parceire anônime", "Alguém que você não vê entra na brincadeira, combinado antes."], "48": ["Penetração surpresa", "Ser penetrade quando não espera, combinado antes."], "49": ["Provocação anal", "Brincar em volta da porta dos fundos, ou provocar que pode acontecer."], "50": ["Brinquedos & plugs anais", "Brinquedos ou plugs na porta dos fundos."], "51": ["Sexo anal / pegging", "Penetração na porta dos fundos, inclusive com strap-on (pegging)."], "52": ["Beijo grego", "Lamber ou beijar a porta dos fundos."], "54": ["Fisting anal", "A mão inteira na porta dos fundos."], "55": ["Mordaças", "Algo dentro ou sobre a boca."], "56": ["Coleira", null], "57": ["Guia", "Uma guia presa à coleira."], "58": ["Bondage com corda", "Amarrar alguém com corda."], "59": ["Luvas de bondage", "Luvas acolchoadas que impedem as mãos de agarrar."], "60": ["Algemas", "Algemas nos pulsos ou nos tornozelos."], "61": ["Parede / cruz", "Ser fixade numa parede ou numa cruz em X."], "62": ["Tronco", "Uma estrutura que trava a cabeça e as mãos."], "63": ["Dispositivos de castidade", "Um dispositivo trancado num pole ou hole que impede toque ou excitação."], "64": ["Encapsulamento", "O corpo todo envolvido, por ex. em látex ou num saco de dormir."], "65": ["Vendas", null], "66": ["Privação sensorial", "Bloquear visão, audição ou tato."], "67": ["Dildos", null], "68": ["Plugs", null], "69": ["Vibradores", "Vibradores pequenos, de mão ou de vestir."], "70": ["Varinhas mágicas", "Massageadores grandes, tipo varinha."], "71": ["Máquinas de montar", "Uma sela em que você senta e que vibra ou se move (ex.: Sybian)."], "72": ["Máquinas de sexo", "Máquinas motorizadas que movimentam um brinquedo."], "73": ["Dominação & submissão", "Uma pessoa assume o controle, a outra entrega."], "74": ["Servidão doméstica", "Servir fazendo tarefas, como parte de uma dinâmica de poder."], "75": ["Troca total de poder", "Roleplay consensual e negociado de posse e propriedade."], "76": ["Cuidadore / little", "Roleplay de cuidadore e little entre adultes, com qualquer título (Daddy, Mommy, outro)."], "77": ["Disciplina", "Regras, e punições combinadas por quebrá-las."], "78": ["Implorar", "Ter que pedir pelo que você quer."], "79": ["Orgasmo forçado", "Ser levade ao orgasmo, muitas vezes de novo e de novo."], "80": ["Controle de orgasmo", "Uma pessoa decide quando a outra pode gozar."], "81": ["Negação de orgasmo", "Ficar sem gozar, às vezes por muito tempo."], "82": ["Glory hole", "Sexo por um buraco na parede, sem ver o rosto."], "83": ["Humilhação", "Ser constrangide ou degradade, por acordo."], "84": ["Exibicionismo", "Ter alguém olhando enquanto você transa."], "85": ["Voyeurismo", "Ver outras pessoas transando, com o consentimento delas."], "86": ["Roleplay médico", "Roleplay de médique ou enfermeire, exames e instrumentos."], "87": ["Pet play (leve)", "Roleplay animal brincalhão: orelhas, rabos, carinho."], "88": ["Pet play (pesado)", "Roleplay animal rígido: treino, jaulas, potes."], "89": ["Móvel humano", "Ser usade como mesa, cadeira ou apoio de pé."], "90": ["Roleplay de leilão / avaliação", "Ser inspecionade, avaliade ou “vendide” no roleplay."], "91": ["Treino de obediência", "Roleplay de ser treinade pra obedecer."], "92": ["Interrogatório", "Roleplay de ser interrogade sob pressão."], "93": ["Gangbang", "Uma pessoa com várias parcerias, uma de cada vez."], "94": ["Roleplay de sequestro", "Roleplay de sequestro negociado antes."], "95": ["Sleep play", "Toque sexual durante o sono, combinado antes."], "96": ["Hipnose erótica", "Hipnose ou roleplay de transe pra excitação."], "97": ["Free use", "Uma dinâmica negociada em que a parceria pode começar o sexo a qualquer hora, sem perguntar antes."], "98": ["Roleplay de sexo em público", "Encenar sexo em público num lugar privado."], "99": ["Educação sexual prática", "Ensinar ou aprender na prática, entre adultes."], "100": ["Roleplay de incesto", "Roleplay tabu de família entre adultes sem parentesco e com consentimento."], "101": ["Ageplay", "Adultes encenando idades diferentes. Sempre e só entre adultes."], "102": ["Não consentimento consensual", "Roleplay negociado de não consentimento (CNC)."], "103": ["Roleplay de necrofilia", "Fingir estar sem vida, só roleplay."], "105": ["Roleplay de traição", "Roleplay ou brincadeira combinada com cara de traição."], "106": ["Sexo em público (real)", "Sexo em lugares públicos de verdade, longe da vista de quem não concordou em ver."], "113": ["Jogos com sangue", "Sangue como parte da brincadeira."], "114": ["Golden shower", "Brincadeira com xixi."], "115": ["Scat", "Brincadeira com cocô."], "116": ["Brincar com gozo", "Brincar com gozo no corpo."], "117": ["Adoração genital", "Atenção adoradora num pole ou hole."], "118": ["Adoração de bunda", "Atenção adoradora na bunda."], "119": ["Brincar com pés", "Beijar, lamber ou massagear os pés."], "120": ["Cócegas", null], "121": ["Jogo de sensações", "Sensações contrastantes: gelo, penas, cera, texturas."], "122": ["Eletroestimulação", "Corrente elétrica leve, de aparelhos feitos pra isso."], "123": ["Breath play", "Restringir a respiração, ex.: enforcamento. Tem risco real."], "124": ["Dor leve", null], "125": ["Dor intensa", null], "126": ["Chupões", "Chupar a pele pra deixar marca."], "127": ["Prendedores de mamilo", "Prendedores que apertam os mamilos."], "128": ["Pregadores / zíper", "Pregadores presos na pele, às vezes num cordão puxado de uma vez."], "129": ["Tapas no corpo", null], "130": ["Tapas no rosto", "Tapas no rosto."], "131": ["Palmadas", null], "132": ["Vara", "Golpes com uma vara fina e flexível."], "133": ["Flogger", "Golpes com um chicote de várias tiras."], "134": ["Surras", "Golpes mais fortes e contínuos."], "135": ["Chicote", null], "136": ["Paddle", null], "137": ["Tapas genitais", "Tapas num pole ou hole."], "138": ["Tortura genital", "Dor intensa num pole ou hole."], "139": ["Tortura de seios / peito", "Dor nos seios ou no peito."], "140": ["Cera quente", "Pingar cera de vela morna na pele."], "141": ["Arranhões", null], "142": ["Mordidas", null], "143": ["Queimadura", "Calor ou chama na pele."], "144": ["Cortes", "Cortes superficiais na pele."], "146": ["Hematomas (passageiros)", null], "147": ["Marcas (duradouras)", null]};
+  const AP = {"1": ["Não", "Não"], "2": ["Sim", "Sim"], "3": ["Amo", "Amo"], "4": ["Curiose", "Curiose"]}, BP = {"pole": "Pole", "hole": "Hole", "all": "Os dois / tudo"}, IP = {"dom": ["Dom", "Você curte assumir o controle"], "sub": ["Sub", "Você curte entregar o controle"], "switch": ["Switch", "Os dois, depende do clima"], "top": ["Ative", "Você curte ser quem faz"], "bottom": ["Passive", "Você curte receber"], "vers": ["Versátil", "Ative ou passive, tanto faz"], "side": ["Side", "Você prefere sem penetração"], "giver": ["Doadore", "Você se excita dando prazer"]};
+  for (const k in RP) if (R[k]) RP[k].forEach((pair, i) => { R[k][i][0] = pair[0]; R[k][i][1] = pair[1]; });
+  for (const c of CATS) {
+    if (CN[c.id]) c.name = CN[c.id];
+    for (const it of c.items) { const x = IT[it[0]]; if (!x) continue; it[1] = x[0]; if (x[1]) it[2] = x[1]; else it.length = 2; }
+  }
+  for (const a in AP) { ANS[a].label = AP[a][0]; ANS[a].stamp = AP[a][1]; }
+  Object.assign(BODY, BP);
+  for (const x of IAM) if (IP[x[0]]) { x[1] = IP[x[0]][0]; x[2] = IP[x[0]][1]; }
+}
+/* swap dictionary strings in a DOM tree: text nodes and a few attributes */
+const I18N_ATTRS = ["aria-label", "placeholder", "data-t", "title", "alt"];
+function trDom(root) {
+  if (LANG !== "pt" || !root) return;
+  if (root.nodeType === 3) { const k = root.nodeValue.trim(); if (k && PT_UI[k] != null) root.nodeValue = root.nodeValue.replace(k, PT_UI[k]); return; }
+  if (root.nodeType !== 1 || root.tagName === "SCRIPT" || root.tagName === "STYLE") return;
+  for (const a of I18N_ATTRS) { const v = root.getAttribute && root.getAttribute(a); if (v && PT_UI[v.trim()] != null) root.setAttribute(a, PT_UI[v.trim()]); }
+  for (const n of root.childNodes) trDom(n);
+}
 const SLOTS = new Map();
 const CAT_SLOTS = {};
 let MAX_SLOT = 0;
@@ -794,7 +833,7 @@ const nb = t => t.replace(/ \/ /g, " / ");
   document.documentElement.style.setProperty("--tone", `url("data:image/svg+xml,${svg.replace(/</g, "%3C").replace(/>/g, "%3E")}")`);
 })();
 /* theme toggle: one tap flips light/dark and remembers it on this device */
-const themeBtn = () => `<button class="iconbtn themebtn" type="button" aria-label="Switch to ${document.documentElement.dataset.theme === "dark" ? "light" : "dark"} mode"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button>`;
+const themeBtn = () => `<button class="iconbtn themebtn" type="button" aria-label="Switch to ${document.documentElement.dataset.theme === "dark" ? "light" : "dark"} mode"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button><button class="iconbtn langbtn" type="button" aria-label="Language">${LANG.toUpperCase()}</button>`;
 function setTheme(t, keep) {
   document.documentElement.dataset.theme = t;
   document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#16141f" : "#f4efe6";
@@ -813,6 +852,21 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
 const icon = id => `<svg class="i"><use href="#i-${id}"/></svg>`;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let toastT;
+/* translate what's on screen now and whatever gets rendered later */
+document.querySelectorAll(".langbtn").forEach(b => b.textContent = LANG.toUpperCase());
+if (LANG === "pt") {
+  trDom(document.body);
+  new MutationObserver(ms => { for (const m of ms) {
+    if (m.type === "attributes") trDom(m.target);
+    else m.addedNodes.forEach(trDom);
+  } }).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:I18N_ATTRS });
+}
+/* EN/PT: flip, remember on this device, reload (answers are kept) */
+document.addEventListener("click", e => {
+  if (!e.target.closest(".langbtn")) return;
+  try { localStorage.setItem("intoit-lang", LANG === "pt" ? "en" : "pt"); } catch (_) {}
+  location.reload();
+});
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600);
@@ -832,14 +886,14 @@ function renderIntro(stay) {
   $("#name").value = S.name;
   $("#adult").checked = S.adult;
   $("#bodyline").hidden = !S.body;
-  $("#bodytxt").innerHTML = (S.body === "all" ? "Showing every question" : S.body ? `I have a <b>${BODY[S.body]}</b>` : "")
-    + (S.iam.length ? ` · I'm a <b>${esc(iamText(S.iam))}</b>` : "");
+  $("#bodytxt").innerHTML = (S.body === "all" ? t("Showing every question") : S.body ? `${t("I have a")} <b>${BODY[S.body]}</b>` : "")
+    + (S.iam.length ? " · " + tf("I'm a {x}", { x:`<b>${esc(iamText(S.iam))}</b>` }) : "");
   $("#chips").innerHTML = CATS.map(c =>
     `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${esc(c.name)} <small>${mySlots(c.id).length}</small></button>`).join("");
   const n = answeredCount(myAns());
   const qi = queueItems(), left = qi.total - qi.at;
   $("#resumeRow").hidden = n === 0;
-  $("#start").textContent = n > 0 && left > 0 ? `Continue · ${left} left` : n > 0 ? "Answer the rest" : "Start swiping";
+  $("#start").textContent = n > 0 && left > 0 ? tf("Continue · {n} left", { n:left }) : n > 0 ? "Answer the rest" : "Start swiping";
   $("#allcats").textContent = S.cats.length === CATS.length ? "Clear all" : "Select all";
   $("#goerr").hidden = true;
   if (focused) $(`.chip[data-cat="${focused}"]`).focus();
@@ -918,7 +972,7 @@ $("#quick").onclick = () => {
 let pickI = 0, pickDesc = false;
 const pickCats = () => CATS.filter(c => S.cats.includes(c.id) && mySlots(c.id).length);
 const itemSlots = (c, id) => (c.roles ? [id * 2, id * 2 + 1] : [id * 2]).filter(fits);
-const SHORT = { 1:"No", 2:"Yes", 3:"Love it", 4:"Curious" };
+const SHORT = { 1:t("No"), 2:t("Yes"), 3:t("Love it"), 4:t("Curious") };
 const CYCLE = { 0:2, 1:2, 2:3, 3:4, 4:0 };
 function beginPick() {
   if (!S.body) { askBody(beginPick); return; }
@@ -950,7 +1004,7 @@ function tagHtml(c, id, label, desc) {
   let em = "";
   if (multi) {
     const parts = slots.map((s, k) => S.answers[s] && S.answers[s] !== 1 ? `${c.roles[k][0]} ${SHORT[S.answers[s]].toLowerCase()}` : "").filter(Boolean);
-    em = parts.length ? parts.join(" · ") : vals.every(v => v === 1) ? "Neither" : "Pick who";
+    em = parts.length ? parts.join(" · ") : vals.every(v => v === 1) ? t("Neither") : t("Pick who");
   } else {
     const role = c.roles ? c.roles[SLOTS.get(slots[0]).ri][0] : "";
     em = [role, vals[0] ? SHORT[vals[0]] : ""].filter(Boolean).join(" · ");
@@ -965,13 +1019,13 @@ function renderPick() {
   $("#pickbar").style.width = ((pickI + 1) / cats.length * 100).toFixed(1) + "%";
   $("#pickTitle").className = "display ov"; $("#pickTitle").dataset.t = c.name; $("#pickTitle").textContent = c.name;
   $("#pickHow").textContent = c.roles
-    ? `Tap a single tag to cycle Yes, Love it, Curious. Tags marked + ask who: ${c.roles[0][0].toLowerCase()}, ${c.roles[1][0].toLowerCase()} or both. Blanks count as No.`
-    : "Tap what you're into. Tap again for Love it, then Curious, then clear. Blanks count as No.";
+    ? tf("Tap a single tag to cycle Yes, Love it, Curious. Tags marked + ask who: {a}, {b} or both. Blanks count as No.", { a:c.roles[0][0].toLowerCase(), b:c.roles[1][0].toLowerCase() })
+    : tf("Tap what you're into. Tap again for Love it, then Curious, then clear. Blanks count as No.");
   $("#pickDesc").textContent = pickDesc ? "Hide descriptions" : "Show descriptions";
   $("#pickDesc").setAttribute("aria-pressed", pickDesc);
   $("#qtags").innerHTML = c.items.map(([id, label, desc]) => tagHtml(c, id, label, desc)).join("");
   $("#pickPrev").disabled = pickI === 0;
-  $("#pickNext").textContent = pickI < cats.length - 1 ? `Next: ${cats[pickI + 1].name}` : "Done · see my sheet";
+  $("#pickNext").textContent = pickI < cats.length - 1 ? tf("Next: {cat}", { cat:cats[pickI + 1].name }) : t("Done · see my sheet");
   $("#pickRest").hidden = pickI >= cats.length - 1;
 }
 $("#qtags").addEventListener("click", e => {
@@ -997,7 +1051,7 @@ $("#pickNext").onclick = () => {
 $("#pickRest").onclick = () => {
   const cats = pickCats(), n = blanksToNo(cats.slice(pickI));
   pickI = 0; renderResults();
-  toast(n ? `Marked ${n} blank answers as No.` : "Nothing left blank.");
+  toast(n ? tf("Marked {n} blank answers as No.", { n }) : t("Nothing left blank."));
 };
 $("#pickHome").onclick = () => renderIntro();
 $("#pickList").onclick = () => renderResults();
@@ -1018,7 +1072,7 @@ function renderItemRoles() {
   const { c, id } = itemOpen;
   $("#itemRoles").innerHTML = itemSlots(c, id).map(s => { const r = c.roles[SLOTS.get(s).ri];
     return `<div><div class="rl">${esc(r[0])} · ${esc(r[1])}</div><div class="opts">${ORDER.map(a =>
-      `<button type="button" class="a-${a}" data-set="${s}" data-a="${a}" aria-pressed="${S.answers[s] === a}">${a === 4 ? "Curious" : ANS[a].label}</button>`).join("")}</div></div>`; }).join("");
+      `<button type="button" class="a-${a}" data-set="${s}" data-a="${a}" aria-pressed="${S.answers[s] === a}">${ANS[a].label}</button>`).join("")}</div></div>`; }).join("");
 }
 $("#itemRoles").addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
@@ -1095,13 +1149,13 @@ function makeCard(q) {
   const inCat = S.queue.filter(x => qCat(x) === cat && !isHow(x));
   const idx = inCat.indexOf(isHow(q) ? "w" + id : q) + 1;
   let role = "";
-  if (isWho(q)) role = `<div class="role"><b class="who">Who's it for?</b><span>${esc(cat.roles[0][0])} or ${esc(cat.roles[1][0])}, both, or neither</span></div>`;
-  else if (isHow(q)) { const m = qMask(q); role = `<div class="role"><b>${m === 3 ? "Both" : esc(cat.roles[m - 1][0])}</b><span>${m === 3 ? esc(cat.roles[0][0] + " and " + cat.roles[1][0].toLowerCase()) : esc(cat.roles[m - 1][1])} · how into it?</span></div>`; }
+  if (isWho(q)) role = `<div class="role"><b class="who">${t("Who's it for?")}</b><span>${esc(tf("{a} or {b}, both, or neither", { a:cat.roles[0][0], b:cat.roles[1][0] }))}</span></div>`;
+  else if (isHow(q)) { const m = qMask(q); role = `<div class="role"><b>${m === 3 ? t("Both") : esc(cat.roles[m - 1][0])}</b><span>${esc(tf("{role} · how into it?", { role:m === 3 ? cat.roles[0][0] + " + " + cat.roles[1][0].toLowerCase() : cat.roles[m - 1][1] }))}</span></div>`; }
   else if (d.role) role = `<div class="role"><b>${esc(d.role[0])}</b><span>${esc(d.role[1])}</span></div>`;
   const el = document.createElement("article");
   el.className = "card";
   el.dataset.q = q;
-  el.setAttribute("aria-label", `${d.label}${isWho(q) ? ", who is it for?" : d.role && !isHow(q) ? ", " + d.role[0] : ""}`);
+  el.setAttribute("aria-label", isWho(q) ? tf("{label}, who is it for?", { label:d.label }) : `${d.label}${d.role && !isHow(q) ? ", " + d.role[0] : ""}`);
   el.innerHTML = `
     <div class="tint"></div>
     <div class="head"><span class="cat">${esc(cat.name)}</span><span class="pg">${idx} / ${inCat.length}</span></div>
@@ -1113,8 +1167,8 @@ function makeCard(q) {
 }
 /* the four directions' words for the card on top */
 function dirWords(q) {
-  if (isWho(q)) { const R = qCat(q).roles; return { 1:"Neither", 2:"Both", 3:R[0][0], 4:R[1][0] }; }
-  return { 1:"No", 2:"Yes", 3:"Love it", 4:"Curious" };
+  if (isWho(q)) { const R = qCat(q).roles; return { 1:t("Neither"), 2:t("Both"), 3:R[0][0], 4:R[1][0] }; }
+  return { 1:t("No"), 2:t("Yes"), 3:t("Love it"), 4:t("Curious") };
 }
 function setMode(q) {
   const w = dirWords(q), who = isWho(q);
@@ -1122,7 +1176,7 @@ function setMode(q) {
   $("#tabs").classList.toggle("who", who);
   document.querySelectorAll(".tab").forEach(b => {
     const a = +b.dataset.a;
-    b.querySelector("span").textContent = !who && a === 4 ? "Curious" : w[a];
+    b.querySelector("span").textContent = w[a];
     b.querySelector("use").setAttribute("href", "#i-" + (who ? { 1:"x", 2:"check", 3:"up", 4:"down" } : { 1:"x", 2:"check", 3:"heart", 4:"maybe" })[a]);
   });
   if (who && !S.seenWho && !$("#whodlg").open) $("#whodlg").showModal();
@@ -1263,7 +1317,7 @@ $("#skipcat").onclick = () => {
   const cat = qCat(q);
   let n = 0; while (S.pos + n < S.queue.length && qCat(S.queue[S.pos + n]) === cat) n++;
   skip(n);
-  toast(`Skipped ${cat.name}. You can come back to it later.`);
+  toast(tf("Skipped {cat}. You can come back to it later.", { cat:cat.name }));
 };
 $("#undo").onclick = undo;
 $("#deckHome").onclick = () => renderIntro();
@@ -1330,12 +1384,12 @@ function byAnswerHtml(ans) {
     return `<details class="group"${open ? " open" : ""}>
       <summary><h2 class="display"><span class="g-${a}">${a === 3 ? ov(ANS[a].label) : ANS[a].label}</span><small>${count}</small></h2>${icon("down")}</summary>
       ${groups.length ? groups.map(g => `<div class="catgroup"><h3 class="caps">${esc(g.cat.name)}</h3><div class="taglist">${g.entries.map(e =>
-        `<span class="tag ${a === 3 || a === 2 ? "a-" + a : ""}">${esc(e.label)}${e.role ? ` <em>${esc(e.role)}</em>` : ""}</span>`).join("")}</div></div>`).join("")
+        `<span class="tag ${a === 3 || a === 2 ? "a-" + a : ""}">${esc(e.label)}${e.role ? ` <em>${esc(t(e.role))}</em>` : ""}</span>`).join("")}</div></div>`).join("")
         : `<p class="empty">Nothing here yet.</p>`}
     </details>`;
   }).join("");
 }
-function mini(a) { return a ? `<span class="mini a-${a}">${a === 4 ? "Curious" : ANS[a].label}</span>` : `<span class="mini a-0">—</span>`; }
+function mini(a) { return a ? `<span class="mini a-${a}">${ANS[a].label}</span>` : `<span class="mini a-0">—</span>`; }
 function byCategoryHtml(ans, editable) {
   return CATS.map(c => `<section class="catblock">
     <h2 class="display">${esc(c.name)}</h2>
@@ -1354,7 +1408,7 @@ function byCategoryHtml(ans, editable) {
         </${editable ? "button" : "div"}>
         ${open ? `<div class="editor">${roles.map(([r, ri]) => { const s = id * 2 + ri;
           return `<div>${r ? `<div class="rl">${esc(r[0])} · ${esc(r[1])}</div>` : ""}<div class="opts">${ORDER.map(a =>
-            `<button type="button" class="a-${a}" data-set="${s}" data-a="${a}" aria-pressed="${ans[s] === a}">${a === 4 ? "Curious" : ANS[a].label}</button>`).join("")}</div></div>`; }).join("")}</div>` : ""}
+            `<button type="button" class="a-${a}" data-set="${s}" data-a="${a}" aria-pressed="${ans[s] === a}">${ANS[a].label}</button>`).join("")}</div></div>`; }).join("")}</div>` : ""}
       </div>`; }).join("")}</div>
   </section>`).join("");
 }
@@ -1373,15 +1427,15 @@ function renderResults() {
       ${themeBtn()}
     </div>
     <header class="rhead">
-      <h1 class="display">${ov((S.name ? esc(S.name) + "'s" : "Your") + " sheet")}</h1>
-      ${S.iam.length ? `<p class="iam">I'm a <b>${esc(iamText(S.iam))}</b></p>` : ""}
-      <p>${n} of ${total} answered.${some ? " Tap any item under “By category” to change it." : ""}</p>
+      <h1 class="display">${ov(S.name ? tf("{name}'s sheet", { name:esc(S.name) }) : tf("Your sheet"))}</h1>
+      ${S.iam.length ? `<p class="iam">${tf("I'm a {x}", { x:`<b>${esc(iamText(S.iam))}</b>` })}</p>` : ""}
+      <p>${tf("{n} of {total} answered.", { n, total })}${some ? tf(" Tap any item under “By category” to change it.") : ""}</p>
     </header>
     ${some ? tallyHtml(mine) : ""}
     <div class="actions">
       ${some ? `<button class="btn primary" id="shareImg" type="button">${icon("share")}Share image</button>
       <button class="btn" id="copyLink" type="button">${icon("link")}Copy link</button>` : ""}
-      ${left ? `<button class="btn blue wide" id="keepGoing" type="button">Keep swiping · ${left} left</button>` : ""}
+      ${left ? `<button class="btn blue wide" id="keepGoing" type="button">${tf("Keep swiping · {n} left", { n:left })}</button>` : ""}
     </div>
     ${some ? `<div class="seg" role="tablist">
       <button role="tab" data-v="answer" aria-selected="${view === "answer"}">By answer</button>
@@ -1421,26 +1475,26 @@ function renderResults() {
 async function copyLink() {
   const url = shareUrl();
   try {
-    if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({ title:"My Into It? sheet", url }); return; }
+    if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({ title:t("My Into It? sheet"), url }); return; }
     await navigator.clipboard.writeText(url); toast("Link copied. Send it to your partner.");
   } catch (e) {
     if (e && e.name === "AbortError") return;
-    prompt("Copy this link:", url);
+    prompt(t("Copy this link:"), url);
   }
 }
 
 function renderShared(ans, name, iam) {
   iam = iam || [];
   shared = { ans, name, iam };
-  const who = name || "Your partner";
+  const who = name || tf("Your partner");
   const mine = answeredCount(myAns()) > 0;
   const r = $("#results");
   r.innerHTML = `
     <div class="rtop"><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>${themeBtn()}</div>
     <header class="rhead">
-      <h1 class="display">${ov(esc(who) + "'s sheet")}</h1>
-      ${iam.length ? `<p class="iam">${esc(who)} is a <b>${esc(iamText(iam))}</b></p>` : ""}
-      <p>${itemsAny(ans)} answers shared with you.</p>
+      <h1 class="display">${ov(tf("{name}'s sheet", { name:esc(who) }))}</h1>
+      ${iam.length ? `<p class="iam">${tf("{who} is a {x}", { who:esc(who), x:`<b>${esc(iamText(iam))}</b>` })}</p>` : ""}
+      <p>${tf("{n} answers shared with you.", { n:itemsAny(ans) })}</p>
     </header>
     ${tallyHtml(ans)}
     <div class="actions">
@@ -1461,7 +1515,7 @@ function renderShared(ans, name, iam) {
 
 function renderCompare(theirs, name, iam) {
   iam = iam || [];
-  const who = name || "Partner";
+  const who = name || tf("Partner");
   const groups = { both:[], yes:[], maybe:[] };
   for (const c of CATS) for (const [id, label] of c.items) {
     const roles = c.roles || [null];
@@ -1470,7 +1524,7 @@ function renderCompare(theirs, name, iam) {
       const theirS = c.roles && c.pair === "swap" ? id * 2 + (1 - ri) : mineS;
       const m = fits(mineS) ? S.answers[mineS] : 0, t = theirs[theirS];
       if (!m || !t || m === 1 || t === 1) return;
-      const how = r ? (c.pair === "swap" ? `You: ${r[0].toLowerCase()} · ${who}: ${roles[1 - ri][0].toLowerCase()}` : `Both: ${r[0].toLowerCase()}`) : "";
+      const how = r ? (c.pair === "swap" ? tf("You: {a} · {who}: {b}", { a:r[0].toLowerCase(), who, b:roles[1 - ri][0].toLowerCase() }) : tf("Both: {r}", { r:r[0].toLowerCase() })) : "";
       const entry = { label, how, m, t };
       if (m === 3 && t === 3) groups.both.push(entry);
       else if ((m === 2 || m === 3) && (t === 2 || t === 3)) groups.yes.push(entry);
@@ -1480,20 +1534,20 @@ function renderCompare(theirs, name, iam) {
   const sec = (title, cls, list, empty) => `<section class="group">
     <h2 class="display"><span class="${cls}">${cls === "g-3" ? ov(title) : title}</span><small>${list.length}</small></h2>
     ${list.length ? `<div class="pairs">${list.map(e => `<div class="pair"><div><div class="nm">${esc(e.label)}</div>${e.how ? `<div class="how2">${esc(e.how)}</div>` : ""}</div>
-      ${e.m === e.t ? "" : `<div class="minis"><span class="sr">You:</span>${mini(e.m)}<span class="sr">${esc(who)}:</span>${mini(e.t)}</div>`}</div>`).join("")}</div>`
+      ${e.m === e.t ? "" : `<div class="minis"><span class="sr">${tf("You:")}</span>${mini(e.m)}<span class="sr">${esc(who)}:</span>${mini(e.t)}</div>`}</div>`).join("")}</div>`
       : `<p class="empty">${empty}</p>`}</section>`;
   const r = $("#results");
   r.innerHTML = `
-    <div class="rtop"><button class="iconbtn" id="cBack" type="button" aria-label="Back to ${esc(who)}'s sheet">${icon("back")}</button><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>${themeBtn()}</div>
+    <div class="rtop"><button class="iconbtn" id="cBack" type="button" aria-label="${tf("Back to {who}'s sheet", { who:esc(who) })}">${icon("back")}</button><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>${themeBtn()}</div>
     <header class="rhead">
-      <h1 class="display">${ov("You &amp; " + esc(who))}</h1>
-      ${S.iam.length || iam.length ? `<p class="iam">${S.iam.length ? `You: <b>${esc(iamText(S.iam))}</b>` : ""}${S.iam.length && iam.length ? "<br>" : ""}${iam.length ? `${esc(who)}: <b>${esc(iamText(iam))}</b>` : ""}</p>` : ""}
+      <h1 class="display">${ov(tf("You &amp; {who}", { who:esc(who) }))}</h1>
+      ${S.iam.length || iam.length ? `<p class="iam">${S.iam.length ? `${tf("You:")} <b>${esc(iamText(S.iam))}</b>` : ""}${S.iam.length && iam.length ? "<br>" : ""}${iam.length ? `${esc(who)}: <b>${esc(iamText(iam))}</b>` : ""}</p>` : ""}
       <p>Only what you both said yes to, or are curious about. Anything either of you said no to, or skipped, stays hidden.</p>
     </header>
     ${sec("You both love", "g-3", groups.both, "No shared loves yet.")}
     ${sec("You're both into", "g-2", groups.yes, "Nothing here yet.")}
     ${sec("Worth exploring", "g-4", groups.maybe, "Nothing here yet.")}
-    <p class="foot">In the right-hand tags, the first is your answer, the second is ${esc(who)}'s.</p>`;
+    <p class="foot">${tf("In the right-hand tags, the first is your answer, the second is {who}'s.", { who:esc(who) })}</p>`;
   show("results");
   r.onclick = null;
   $("#cBack").onclick = () => renderShared(theirs, name, iam);
@@ -1531,14 +1585,21 @@ async function shareImage(ans, name) {
       order.forEach(role => {
         const es = g.entries.filter(e => e.role === role); if (!es.length) return;
         let x = 0, indent = 0;
-        if (role) { ctx.font = F_RUN; const rw = ctx.measureText(role.toUpperCase()).width; ops.push({ t:"run", x, y:lineY, text:role.toUpperCase() }); x = indent = rw + 14; }
+        if (role) { ctx.font = F_RUN; const rw = ctx.measureText(t(role).toUpperCase()).width; ops.push({ t:"run", x, y:lineY, text:t(role).toUpperCase() }); x = indent = rw + 14; }
         es.forEach((e, i) => {
           ctx.font = F_ITEM; const lw = ctx.measureText(e.label).width;
           const sw = i ? ctx.measureText(SEP).width : 0;
           if (x + sw + lw > cw && x > indent) { x = indent; lineY += LH; }
           else if (i) { ops.push({ t:"sep", x, y:lineY }); x += sw; }
-          ops.push({ t:"item", x, y:lineY, label:e.label, lw });
-          x += lw;
+          if (x + lw <= cw) { ops.push({ t:"item", x, y:lineY, label:e.label, lw }); x += lw; return; }
+          /* an item too long for the column breaks between words, hanging under the label */
+          let line = "";
+          for (const w of e.label.split(" ")) {
+            const tryL = line ? line + " " + w : w;
+            if (line && x + ctx.measureText(tryL).width > cw) { ops.push({ t:"item", x, y:lineY, label:line }); x = indent; lineY += LH; line = w; }
+            else line = tryL;
+          }
+          const lw2 = ctx.measureText(line).width; ops.push({ t:"item", x, y:lineY, label:line, lw:lw2 }); x += lw2;
         });
         lineY += LH;
       });
@@ -1562,12 +1623,12 @@ async function shareImage(ans, name) {
   ctx.fillStyle = "#e0207f"; ctx.fillText("INTO IT?", P, P + 99);
   const titleW = ctx.measureText("INTO IT?").width;
   ctx.font = '600 36px "Work Sans"'; ctx.fillStyle = "#1d1a2e";
-  const nameText = name ? `${name}'s sheet` : "My sheet";
+  const nameText = name ? tf("{name}'s sheet", { name }) : t("My sheet");
   ctx.fillText(nameText, P + titleW + 40, P + 99);
   if (S.iam.length) {
     const nx = P + titleW + 40 + ctx.measureText(nameText).width;
     ctx.font = '30px "Archivo Black"'; ctx.fillStyle = "#e0207f";
-    ctx.fillText(`  ·  I'M A ${iamText(S.iam).toUpperCase()}`, nx, P + 99);
+    ctx.fillText(`  ·  ${tf("I'M A")} ${iamText(S.iam).toUpperCase()}`, nx, P + 99);
   }
   ctx.fillStyle = "#0078bf"; ctx.fillRect(P, HEAD - 40, W - P * 2, 4);
   // columns
@@ -1603,12 +1664,12 @@ async function shareImage(ans, name) {
   });
   ctx.fillStyle = "#0078bf"; ctx.fillRect(P, H - 90, W - P * 2, 4);
   ctx.font = '500 26px "Work Sans"'; ctx.fillStyle = "#4a4560";
-  ctx.fillText("Make your own: " + location.host + location.pathname.replace(/index\.html$/, ""), P, H - 42);
+  ctx.fillText(tf("Make your own: ") + location.host + location.pathname.replace(/index\.html$/, ""), P, H - 42);
 
   const blob = await new Promise(res => cv.toBlob(res, "image/png"));
   const file = new File([blob], "into-it-sheet.png", { type:"image/png" });
   try {
-    if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:"My Into It? sheet" }); return; }
+    if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:t("My Into It? sheet") }); return; }
   } catch (e) { if (e && e.name === "AbortError") return; }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = "into-it-sheet.png";
