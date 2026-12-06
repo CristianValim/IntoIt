@@ -941,7 +941,7 @@ $("#cover").addEventListener("keydown", e => { if (e.key === "Enter" || e.key ==
 /* Feedback: the only thing that ever leaves the device on its own, and only when the person presses Send.
    It posts just the typed text (and the UI language) to a Google Apps Script web app that forwards it to Telegram
    (see tools/feedback/Code.gs). Leave FEEDBACK_URL empty to hide the button. */
-const FEEDBACK_URL = "";
+const FEEDBACK_URL = "https://script.google.com/macros/s/AKfycbwhOtj33PjFk2ZpZpzYaaHY6pqPCl74Aj05-9_on0TA0QzorwYiiajzVWQ29uBJakfC6w/exec";
 const fbLink = () => FEEDBACK_URL ? `<p class="fine"><button class="link fblink" type="button">${t("Give feedback")}</button></p>` : "";
 $("#fbrow").hidden = !FEEDBACK_URL;
 document.addEventListener("click", e => {
