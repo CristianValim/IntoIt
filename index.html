@@ -401,6 +401,7 @@ footer.fine .link{padding:0;min-height:36px}
 .card .role span{font-size:15px;font-weight:500;color:var(--ink-2);padding-left:2px}
 .card .name{position:relative;margin-top:auto;font-size:56px;hyphens:manual;text-wrap:balance}
 .card .name::after{transform:translate(3px,2.5px)}
+.card .name.fitting::after{display:none}
 .card .desc{position:relative;margin-top:12px;font-size:17px;font-weight:500;line-height:1.4;max-width:34ch;color:var(--ink);}
 .card .desc span{background:var(--desc-bg);padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .card .tint{position:absolute;inset:0;opacity:0;pointer-events:none;mix-blend-mode:var(--blend)}
@@ -521,6 +522,7 @@ details.group:not([open]){padding-bottom:6px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .card .name{transition-property:none!important}  /* fitName measures sizes on the spot */
 }
 </style>
 </head>
@@ -1005,7 +1007,7 @@ function shareUrl() {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const ov = html => `<span class="ov" data-t="${html}">${html}</span>`;
-const nb = t => t.replace(/ \/ /g, " / ");
+const nb = t => t.replace(/ \/ /g, " / ").replace(/(^|\s)(\S{1,2}) (?=\S)/g, "$1$2\u00a0");  /* short words ride with the next one: no lone "E" on a line */
 /* halftone tone: one dot column whose radius grows down the page, repeated across the card */
 (() => {
   let c = "";
@@ -1473,14 +1475,18 @@ function setMode(q) {
 }
 $("#whook").onclick = () => $("#whodlg").close();
 $("#whodlg").addEventListener("close", () => { S.seenWho = true; save(); });
+/* refit once the display font has loaded: the fallback font is wider and would leave titles too small */
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => document.querySelectorAll("#pile .card, .card").forEach(fitName));
 function fitName(el) {
   const n = el.querySelector(".name"); if (!n) return;
   let size = Math.min(58, Math.max(38, el.clientWidth / 5));
   n.style.overflowWrap = "normal";
+  n.classList.add("fitting");  /* measure the text alone, not its offset overprint */
   n.style.fontSize = size + "px";
   const probe = () => n.scrollWidth > n.clientWidth + 5;
   while (size > 26 && (probe() || n.offsetHeight > el.clientHeight * 0.52)) { size -= 2; n.style.fontSize = size + "px"; }
   if (probe()) n.style.overflowWrap = "break-word";
+  n.classList.remove("fitting");
 }
 function renderDeck(initial) {
   const want = S.queue.slice(S.pos, S.pos + 3);
