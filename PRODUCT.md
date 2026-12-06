@@ -47,6 +47,7 @@ Preference sheets are usually a dense grid of radio rows. This product uses one 
 - "Who fits": I'm a… labels that pair up (Dom + Sub, Switch + Dom/Sub/Switch, Top + Bottom, Vers + Top/Bottom/Vers, Side + Side) are shown in the compare and, pair by pair, in the group view.
 - Restore: a shared sheet can be made your own on this device ("This is my sheet: restore it"), for when a browser lost its data.
 - The start-page title "prints" on load (each word inks in, its second plate slides into register); skipped with reduced motion.
+- 18+ gate: on the first visit to any page (shared links included) a card says the site is for adults; "I'm 18 or older" is remembered on the device, "Leave" goes back. Esc can't dismiss it. It replaces the old checkbox on the start page.
 - Answers persist in the browser (localStorage).
 - Sharing: (1) a generated image of the results grouped by answer (Love it, Yes, Curious, No), shared through the phone share sheet or downloaded; (2) a link that opens a read-only results dashboard, with answers encoded in the URL (no server). A person with their own answers can compare with a partner's link.
 
