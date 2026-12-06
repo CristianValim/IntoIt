@@ -19,7 +19,7 @@ Open `index.html` in a browser, or serve the folder (`npx serve` or any static s
 
 ## Editing the list
 
-Items live in the `CATS` array in `index.html`. Each item has a permanent numeric id used by share links: never renumber or reuse ids; give new items the next free id (currently 158). Retired ids, never to be reused: 18–22, 104, 107–112.
+Items live in the `CATS` array in `index.html`. Each item has a permanent numeric id used by share links: never renumber or reuse ids; give new items the next free id (currently 159). Retired ids, never to be reused: 6, 11, 18–22, 39, 49, 54, 59, 61, 62, 64, 70, 88, 90, 96, 97, 99, 104, 107–112, 122, 128, 132, 134, 145.
 
 ## Feedback relay
 
