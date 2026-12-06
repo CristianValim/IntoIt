@@ -51,7 +51,7 @@ Preference sheets are usually a dense grid of radio rows. This product uses one 
 - Switching language fades out, reloads and comes back to the same screen (sheet, Quick pick or deck) and scroll position.
 - The first time someone finishes (end of the deck, Quick pick Done or Make the rest No), the feedback box opens once with "You made it to the end!". Never again on that device.
 - Search: the site is indexable (no noindex). Canonical is the English page; `?lang=pt` is the Portuguese page (hreflang en / pt-BR / x-default, its own title, description and canonical). `?lang=` wins over the saved choice; switching language drops it. sitemap.xml lists both. Answers are never indexed: they live after the # in links.
-- Items that are mutual by nature (69, Mutual masturbation) have a single answer even inside a category with roles: no who card, one tag, no role label. The list is SOLO in index.html.
+- Items that are mutual by nature (69, Mutual masturbation) have a single answer even inside a category with roles: one card, one tag, no side tag. The list is SOLO in index.html.
 - Answers persist in the browser (localStorage).
 - Sharing: (1) a generated image of the results grouped by answer (Love it, Yes, Curious, No), shared through the phone share sheet or downloaded; (2) a link that opens a read-only results dashboard, with answers encoded in the URL (no server). A person with their own answers can compare with a partner's link.
 
@@ -72,3 +72,5 @@ The category and item list supplied by the user. No testimonials, stats or claim
 2. Discretion first: nothing leaves the device unless the person shares it.
 3. Every answer is reversible (undo, edit from results).
 4. Comparison shows overlap, not rejection.
+
+- Two-sided items are asked as two separate cards, one per side, each phrased from the person's point of view (SPLIT in index.html holds the en and pt sentences). Answers keep the same slots as before, so old links and saved sheets still work.

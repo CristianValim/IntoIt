@@ -330,7 +330,7 @@ A 34px strip in a 3px blue frame, divided by 2px blue rules, each segment an ans
 The look is unchanged; the product grew. Keep these in the same two-ink system:
 
 - **Curious** replaced "If my partner wants" (same down swipe, same blue-outline-over-pink-halftone ink, magnifier icon).
-- **Who cards**: two-role items start with a who card (left neither, right both, up role 1, down role 2), then a how-much card. Mutual items (69, mutual masturbation) skip it.
+- **One card per side**: two-sided items are two cards in a row, each a sentence from your point of view ("Spitting in your partner's mouth" / "Your partner spitting in your mouth"), with a side tag above the title (blue for the first side, pink for the second). Quick pick shows the two sentences as two tags (the second dashed). Mutual items (69, mutual masturbation) stay one card. The sentences live in SPLIT in index.html (en + pt per side).
 - **Quick pick**: one category per screen as tags that cycle Yes > Love it > Curious > clear; a full-bleed bar with a blue top rule holds Back / Next.
 - **Cards and dialogs** (18+, I have a, I'm a…, tap hint, feedback, reset) share one dialog style: sheet paper, 3px blue rule, caps kicker, pink display heading with blue misregistration, a primary printed tab and a text link.
 - **Zine card halftone** swells toward the middle and thins out at the bottom so the pink title and the description sit on near-plain paper.

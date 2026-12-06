@@ -26,4 +26,4 @@ SIGNATURE: While dragging, the card's ink shifts toward the answer's ink and a r
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 
-UPDATE (Dec 2026): answers are No / Yes / Love it / Curious. Two-role items use a who card then a how-much card; Quick pick is a second, tag-based mode. Onboarding is 18+ card, then the I have a (pole / hole / both) card; I'm a… labels are offered on the sheet. See DESIGN.md, "Since the first brief".
+UPDATE (Dec 2026): answers are No / Yes / Love it / Curious. Two-sided items are two cards, one sentence per side with a side tag; Quick pick is a second, tag-based mode. Onboarding is 18+ card, then the I have a (pole / hole / both) card; I'm a… labels are offered on the sheet. See DESIGN.md, "Since the first brief".
