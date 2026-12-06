@@ -48,6 +48,8 @@ Preference sheets are usually a dense grid of radio rows. This product uses one 
 - Restore: a shared sheet can be made your own on this device ("This is my sheet: restore it"), for when a browser lost its data.
 - The start-page title "prints" on load (each word inks in, its second plate slides into register); skipped with reduced motion.
 - 18+ gate: on the first visit to any page (shared links included) a card says the site is for adults; "I'm 18 or older" is remembered on the device, "Leave" goes back. Esc can't dismiss it. It replaces the old checkbox on the start page.
+- Switching language fades out, reloads and comes back to the same screen (sheet, Quick pick or deck) and scroll position.
+- The first time someone finishes (end of the deck, Quick pick Done or Make the rest No), the feedback box opens once with "You made it to the end!". Never again on that device.
 - Answers persist in the browser (localStorage).
 - Sharing: (1) a generated image of the results grouped by answer (Love it, Yes, Curious, No), shared through the phone share sheet or downloaded; (2) a link that opens a read-only results dashboard, with answers encoded in the URL (no server). A person with their own answers can compare with a partner's link.
 
