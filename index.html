@@ -250,6 +250,8 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .cover{position:fixed;inset:0;z-index:9999;background:var(--paper);display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(28px,env(safe-area-inset-bottom));cursor:pointer}
 .cover span{font-size:13px;color:var(--ink-2);opacity:.5}
 .word,.mast h1{cursor:pointer}
+.dotfx{position:fixed;z-index:9000;border-radius:50%;pointer-events:none}
+.itemdlg{overflow:visible}
 .bodydlg #bodyclose{display:block;margin:6px auto 0}
 .field input[type=text]{width:100%;min-height:52px;border:var(--rule);background:var(--sheet);padding:0 14px;font-size:17px;border-radius:0}
 .field input::placeholder{color:var(--hint)}
@@ -281,7 +283,16 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .word .ov::after{transform:translate(1.5px,1.5px)}
 .bar .count{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;color:var(--blue);font-size:15px;margin-right:4px}
 .prog{height:10px;border:2px solid var(--blue);background:var(--sheet);position:relative}
-.prog i{position:absolute;inset:0 auto 0 0;background:var(--blue);transition:width .35s var(--ease)}
+/* progress fills like ink: a soft wet bead at the leading edge; a shine runs across when a category is finished */
+.prog{overflow:visible}
+.prog i{position:absolute;inset:0 auto 0 0;background:var(--blue);transition:width .55s cubic-bezier(.2,.9,.25,1.15)}
+.prog i::after{content:"";position:absolute;right:-5px;top:50%;width:10px;height:10px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:var(--blue);transform:translateY(-50%) scale(0);transition:transform .3s}
+.prog i.wet::after{transform:translateY(-50%) scale(1)}
+.prog::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(100deg,transparent 0 35%,rgba(255,255,255,.75) 50%,transparent 65% 100%);background-size:250% 100%;background-position:120% 0;opacity:0}
+.prog.shine::before{animation:shine .8s ease-out}
+.prog.shine i{background:var(--pink)}
+.prog.shine i::after{background:var(--pink)}
+@keyframes shine{0%{opacity:1;background-position:120% 0}100%{opacity:1;background-position:-30% 0}}
 .stage{position:relative;min-height:0;margin:4px 0}
 .hint{position:absolute;font-family:var(--display);font-size:11px;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:4px;pointer-events:none;transition:transform .2s var(--ease),opacity .2s}
 .hint svg{width:14px;height:14px;stroke-width:3}
@@ -1081,6 +1092,7 @@ function renderPick() {
   const c = cats[pickI];
   $("#pickCount").textContent = `${pickI + 1} / ${cats.length}`;
   $("#pickbar").style.width = ((pickI + 1) / cats.length * 100).toFixed(1) + "%";
+  $("#pickbar").classList.toggle("wet", pickI + 1 < cats.length);
   $("#pickTitle").className = "display ov"; $("#pickTitle").dataset.t = c.name; $("#pickTitle").textContent = c.name;
   $("#pickHow").textContent = c.roles
     ? tf("Tap a single tag to cycle Yes, Love it, Curious. Tags marked + ask who: {a}, {b} or both. Blanks count as No.", { a:c.roles[0][0].toLowerCase(), b:c.roles[1][0].toLowerCase() })
@@ -1102,6 +1114,7 @@ $("#qtags").addEventListener("click", e => {
   const item = c.items.find(x => x[0] === id);
   b.outerHTML = tagHtml(c, ...item);
   const nb2 = $(`.qtag[data-item="${id}"]`); nb2.classList.add("pop"); nb2.focus();
+  if (next === 3) burstAt(nb2);
   if (navigator.vibrate) navigator.vibrate(6);
 });
 $("#pickUndo").onclick = pickUndo;
@@ -1114,7 +1127,7 @@ $("#pickPrev").onclick = () => { if (pickI > 0) { pickI--; renderPick(); scrollT
 $("#pickNext").onclick = () => {
   const cats = pickCats();
   pickChange(mySlots(cats[pickI].id), () => blanksToNo([cats[pickI]]));
-  if (pickI < cats.length - 1) { pickI++; renderPick(); scrollTo(0, 0); }
+  if (pickI < cats.length - 1) { pickI++; renderPick(); scrollTo(0, 0); shineBar($("#pickbar")); }
   else { pickI = 0; renderResults(); }
 };
 $("#pickRest").onclick = () => {
@@ -1148,6 +1161,7 @@ $("#itemRoles").addEventListener("click", e => {
   const s = +b.dataset.set, a = +b.dataset.a;
   pickChange([s], () => { if (S.answers[s] === a) delete S.answers[s]; else S.answers[s] = a; });
   dirtyDeck(); save(); renderItemRoles();
+  if (S.answers[s] === 3) burstAt($(`#itemRoles [data-set="${s}"][data-a="3"]`));
 });
 $("#itemDone").onclick = () => closeCard($("#itemdlg"));
 $("#itemdlg").addEventListener("close", () => {
@@ -1274,6 +1288,7 @@ function renderDeck(initial) {
   });
   const done = S.queue.length ? S.pos / S.queue.length : 1;
   $("#progbar").style.width = (done * 100).toFixed(2) + "%";
+  $("#progbar").classList.toggle("wet", done > 0 && done < 1);
   const qi = queueItems();
   $("#count").textContent = `${Math.min(qi.at + 1, qi.total)} / ${qi.total}`;
   $("#undo").disabled = !S.hist.length;
@@ -1298,6 +1313,34 @@ function setDrag(el, a, p) {
   stamp.style.transform = `translate(-50%,-50%) rotate(-12deg) scale(${1.15 - Math.min(1, p) * .15})`;
 }
 
+/* a small burst of riso dots (mostly pink, a few blue) from a point; only for Love it */
+function burst(x, y, host) {
+  if (reduce) return;
+  /* inside an open dialog the dots must live in the dialog, or they'd sit under it */
+  host = host || document.body;
+  let ox = 0, oy = 0, pos = "fixed";
+  if (host !== document.body) { const hb = host.getBoundingClientRect(); ox = hb.left - host.scrollLeft; oy = hb.top - host.scrollTop; pos = "absolute"; }
+  const n = 16;
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement("i");
+    const size = 5 + Math.random() * 7, ang = (i / n) * Math.PI * 2 + Math.random() * .5, dist = 46 + Math.random() * 60;
+    d.className = "dotfx";
+    d.style.cssText = `position:${pos};left:${x - ox}px;top:${y - oy}px;width:${size}px;height:${size}px;background:${i % 4 ? "var(--pink)" : "var(--blue)"}`;
+    host.appendChild(d);
+    d.animate([
+      { transform:"translate(-50%,-50%) scale(.3)", opacity:1 },
+      { transform:`translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist}px)) scale(1)`, opacity:1, offset:.6 },
+      { transform:`translate(calc(-50% + ${Math.cos(ang) * dist * 1.15}px), calc(-50% + ${Math.sin(ang) * dist * 1.15 + 18}px)) scale(.6)`, opacity:0 },
+    ], { duration:650 + Math.random() * 250, easing:"cubic-bezier(.2,.8,.3,1)" }).onfinish = () => d.remove();
+  }
+}
+const burstAt = el => { const b = el.getBoundingClientRect(); burst(b.left + b.width / 2, b.top + b.height / 2, el.closest("dialog[open]")); };
+/* shine the progress bar when a category is done */
+function shineBar(bar) {
+  if (reduce) return;
+  const p = bar.parentElement; p.classList.remove("shine"); void p.offsetWidth; p.classList.add("shine");
+  setTimeout(() => p.classList.remove("shine"), 900);
+}
 function answer(a, viaButton) {
   if (busy) return;
   const el = topCard(); if (!el) return;
@@ -1313,6 +1356,7 @@ function answer(a, viaButton) {
     requestAnimationFrame(() => { el.style.transform = `translate(${to[0]}px,${to[1]}px) rotate(${to[2]}deg)`; });
   }
   if (navigator.vibrate) navigator.vibrate(8);
+  if (a === 3 && !isWho(q)) { const b = el.getBoundingClientRect(); burst(b.left + b.width / 2, b.top + Math.min(b.height / 2, 140)); }
   setTimeout(() => {
     if (isWho(q)) {
       /* who: neither = No on both; one side = No on the other, then ask how much; both = ask for both */
@@ -1322,6 +1366,8 @@ function answer(a, viaButton) {
       if (m) S.queue.splice(S.pos + 1, 0, `i${qId(q)}.${m}`);
     } else for (const s of qSlots(q)) S.answers[s] = a;
     S.hist.push(S.pos); S.pos++; save();
+    const nextQ = S.queue[S.pos];
+    if (nextQ === undefined || qCat(nextQ) !== qCat(q)) shineBar($("#progbar"));
     el.remove(); cards.delete(q);
     stage.classList.remove("dragging");
     stage.querySelectorAll(".hint").forEach(x => x.classList.remove("on"));
