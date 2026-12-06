@@ -50,6 +50,7 @@ Preference sheets are usually a dense grid of radio rows. This product uses one 
 - 18+ gate: on the first visit to any page (shared links included) a card says the site is for adults; "I'm 18 or older" is remembered on the device, "Leave" goes back. Esc can't dismiss it. It replaces the old checkbox on the start page.
 - Switching language fades out, reloads and comes back to the same screen (sheet, Quick pick or deck) and scroll position.
 - The first time someone finishes (end of the deck, Quick pick Done or Make the rest No), the feedback box opens once with "You made it to the end!". Never again on that device.
+- Search: the site is indexable (no noindex). Canonical is the English page; `?lang=pt` is the Portuguese page (hreflang en / pt-BR / x-default, its own title, description and canonical). `?lang=` wins over the saved choice; switching language drops it. sitemap.xml lists both. Answers are never indexed: they live after the # in links.
 - Answers persist in the browser (localStorage).
 - Sharing: (1) a generated image of the results grouped by answer (Love it, Yes, Curious, No), shared through the phone share sheet or downloaded; (2) a link that opens a read-only results dashboard, with answers encoded in the URL (no server). A person with their own answers can compare with a partner's link.
 
