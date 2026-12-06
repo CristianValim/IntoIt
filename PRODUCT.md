@@ -43,6 +43,10 @@ Preference sheets are usually a dense grid of radio rows. This product uses one 
 - Optional pronouns next to the name (free text, 24 chars): shown on the sheet, the share image, the link (`p=`) and the compare.
 - Copy never assumes a single partner ("your partners, or anyone you play with"); unnamed people are "Someone" / "Them".
 - Feedback: a "Give feedback" link (start page and sheet) opens a text box. Pressing Send posts only the typed text and the UI language to a Google Apps Script web app that forwards it to the owner's Telegram (tools/feedback/Code.gs). This is the one network call the site makes on its own, and only on Send. Hidden while FEEDBACK_URL in index.html is empty. One message a minute per device; the script caps 20 an hour.
+- Compare: two people (open a shared link, or paste one from your own sheet) or a group (add more links from the compare screen). The group view shows items everyone is into, with each person's roles; people can be removed. Group members live only in memory for that visit.
+- "Who fits": I'm a… labels that pair up (Dom + Sub, Switch + Dom/Sub/Switch, Top + Bottom, Vers + Top/Bottom/Vers, Side + Side) are shown in the compare and, pair by pair, in the group view.
+- Restore: a shared sheet can be made your own on this device ("This is my sheet: restore it"), for when a browser lost its data.
+- The start-page title "prints" on load (each word inks in, its second plate slides into register); skipped with reduced motion.
 - Answers persist in the browser (localStorage).
 - Sharing: (1) a generated image of the results grouped by answer (Love it, Yes, Curious, No), shared through the phone share sheet or downloaded; (2) a link that opens a read-only results dashboard, with answers encoded in the URL (no server). A person with their own answers can compare with a partner's link.
 
