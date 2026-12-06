@@ -1017,7 +1017,7 @@ function shareUrl() {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const ov = html => `<span class="ov" data-t="${html}">${html}</span>`;
-const nb = t => t.replace(/ \/ /g, " / ").replace(/(^|\s)(\S{1,2}) (?=\S)/g, "$1$2\u00a0");  /* short words ride with the next one: no lone "E" on a line */
+const nb = t => t.replace(/ \/ /g, " / ").replace(/(^|\s)([\p{L}&]{1,2}) (?=\S)/gu, "$1$2\u00a0");  /* short words ride with the next one: no lone "E" on a line */
 /* halftone tone: one dot column whose radius grows down the page, repeated across the card */
 (() => {
   let c = "";
