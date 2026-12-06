@@ -231,8 +231,17 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .iamdlg #iamSkip{display:block;margin:6px auto 0}
 .rhead .iam{margin-top:8px;font-weight:600;color:var(--ink)}
 .rhead .iam b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.04em;color:var(--pink-d)}
-.qtags.demo{margin-bottom:12px}
-.qtags.demo .qtag{min-height:0;font-size:13px;padding:6px 9px}
+/* the looping tap demo in the Quick pick hint */
+.tapdemo{border:var(--rule);background:var(--paper);padding:18px 12px 12px;margin-bottom:12px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.tapstage{position:relative;height:74px;display:grid;place-items:center}
+.tapstage .qtag{min-width:150px;text-align:center;font-size:17px;transition:background-color .2s,color .2s,border-color .2s}
+.tapstage .qtag em{font-size:11px}
+.tapdot{position:absolute;right:-6px;bottom:-4px;width:30px;height:30px;border-radius:50%;background:var(--pink);opacity:0;pointer-events:none;box-shadow:0 0 0 3px var(--sheet)}
+.tapdot.on{animation:tapdot .55s var(--ease)}
+@keyframes tapdot{0%{opacity:0;transform:scale(1.6)}30%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.25)}}
+.tapsteps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tapsteps span{font-family:var(--display);font-size:10px;letter-spacing:.05em;text-transform:uppercase;padding:4px 7px;border:2px solid var(--row-rule);color:var(--ink-2);transition:all .2s}
+.tapsteps span.on{border-color:var(--blue);color:var(--blue);background:var(--sheet)}
 .itemdlg h2{font-size:clamp(30px,9vw,42px);margin:4px 0 8px}
 .itemdlg .caps{color:var(--blue)}
 .itemdlg .itemdesc{color:var(--ink-2);font-size:15px;margin-bottom:12px}
@@ -553,11 +562,9 @@ details.group:not([open]){padding-bottom:6px}
   <p class="caps">Quick pick</p>
   <h2 class="display" id="pickhintT">Tap, tap, tap</h2>
   <p>Tap a tag more than once to choose how much:</p>
-  <div class="qtags demo" aria-hidden="true">
-    <span class="qtag a-2">1 tap<em>Yes</em></span>
-    <span class="qtag a-3">2 taps<em>Love it</em></span>
-    <span class="qtag a-4">3 taps<em>Curious</em></span>
-    <span class="qtag a-0">4 taps<em>Clear</em></span>
+  <div class="tapdemo" aria-hidden="true">
+    <div class="tapstage"><span class="qtag a-0" id="tapTag"><span id="tapLabel"></span><em id="tapEm">&nbsp;</em></span><i class="tapdot" id="tapDot"></i></div>
+    <div class="tapsteps" id="tapSteps"></div>
   </div>
   <p>Tags marked <b>+</b> ask who it's for first.</p>
   <p><b>Anything you leave blank counts as No</b> when you move to the next category. You can change it later.</p>
@@ -1019,9 +1026,31 @@ function beginPick() {
   renderPick(); show("pick");
   if (!S.iamAsked) askIam(pickHint); else pickHint();
 }
-function pickHint() { if (!S.seenPick) $("#pickhint").showModal(); }
+function pickHint() { if (!S.seenPick) { $("#pickhint").showModal(); startTapDemo(); } }
+/* looping demo: one tag tapped again and again, nothing > Yes > Love it > Curious > nothing */
+let tapTimer = null;
+function startTapDemo() {
+  const seq = [0, 2, 3, 4, 0];
+  const caps = [t("1 tap"), t("2 taps"), t("3 taps"), t("4 taps")];
+  const outs = [ANS[2].label, ANS[3].label, ANS[4].label, t("Clear")];
+  $("#tapLabel").textContent = CATS[0].items[1][1];
+  $("#tapSteps").innerHTML = caps.map((c, i) => `<span>${esc(c)} · ${esc(outs[i])}</span>`).join("");
+  let k = 0;
+  const step = () => {
+    const tag = $("#tapTag"), v = seq[k];
+    tag.className = "qtag a-" + v;
+    $("#tapEm").textContent = v ? ANS[v].label : "\u00a0";
+    $("#tapSteps").querySelectorAll("span").forEach((x, i) => x.classList.toggle("on", i === k - 1));
+    if (k > 0 && !reduce) {
+      const dot = $("#tapDot"); dot.classList.remove("on"); void dot.offsetWidth; dot.classList.add("on");
+      tag.classList.remove("pop"); void tag.offsetWidth; tag.classList.add("pop");
+    }
+    k = (k + 1) % seq.length;
+  };
+  clearInterval(tapTimer); step(); tapTimer = setInterval(step, 1100);
+}
 $("#pickhintOk").onclick = () => closeCard($("#pickhint"));
-$("#pickhint").addEventListener("close", () => { S.seenPick = true; save(); });
+$("#pickhint").addEventListener("close", () => { clearInterval(tapTimer); S.seenPick = true; save(); });
 /* blanks count as No once you move on */
 function blanksToNo(cats) {
   let n = 0;
