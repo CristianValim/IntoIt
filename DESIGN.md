@@ -323,3 +323,17 @@ A 34px strip in a 3px blue frame, divided by 2px blue rules, each segment an ans
 - **Don't** fill surfaces with smooth colour gradients or glows; tone is built from dots.
 - **Don't** add shadows beyond the sheet lift and toast lift; show depth by stacking paper.
 - **Don't** set Archivo Black in lowercase or Work Sans in caps.
+
+
+## Since the first brief (December 2026)
+
+The look is unchanged; the product grew. Keep these in the same two-ink system:
+
+- **Curious** replaced "If my partner wants" (same down swipe, same blue-outline-over-pink-halftone ink, magnifier icon).
+- **Who cards**: two-role items start with a who card (left neither, right both, up role 1, down role 2), then a how-much card. Mutual items (69, mutual masturbation) skip it.
+- **Quick pick**: one category per screen as tags that cycle Yes > Love it > Curious > clear; a full-bleed bar with a blue top rule holds Back / Next.
+- **Cards and dialogs** (18+, I have a, I'm a…, tap hint, feedback, reset) share one dialog style: sheet paper, 3px blue rule, caps kicker, pink display heading with blue misregistration, a primary printed tab and a text link.
+- **Zine card halftone** swells toward the middle and thins out at the bottom so the pink title and the description sit on near-plain paper.
+- **Start page**: the actions come first; name, pronouns and categories fold into one "Name, pronouns & categories" panel. Category chips say their state with ✓ / + (unselected chips are dashed on paper).
+- **Dark mode**: the same inks printed on near-black stock; text-only shades (--blue-txt, --pink-txt) keep small text at AA in light mode.
+- **Motion**: title prints on load (plates slide into register), dot confetti on Love it, ink progress bar with a shine per finished category; all skipped with reduced motion.
