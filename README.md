@@ -20,3 +20,7 @@ Open `index.html` in a browser, or serve the folder (`npx serve` or any static s
 ## Editing the list
 
 Items live in the `CATS` array in `index.html`. Each item has a permanent numeric id used by share links: never renumber or reuse ids; give new items the next free id (currently 158). Retired ids, never to be reused: 18–22, 104, 107–112.
+
+## Feedback relay
+
+The "Give feedback" box posts only the typed text to a Google Apps Script web app, which forwards it to Telegram. Setup steps are at the top of `tools/feedback/Code.gs`. Paste the web app's `/exec` URL into `FEEDBACK_URL` in `index.html`; while it's empty the button stays hidden.

@@ -13,7 +13,7 @@ document.documentElement.dataset.theme=t})();
 </script>
 <meta name="robots" content="noindex">
 <title>Into It? — swipe what you're into</title>
-<meta name="description" content="A swipe-card wishlist for what you're into, and what you're not. Share it with a partner and see where you overlap.">
+<meta name="description" content="A swipe-card wishlist for what you're into, and what you're not. Share it with the people you play with and see where you overlap.">
 <!-- link previews (WhatsApp, iMessage, Telegram, social): same image for every link, never shows anyone's answers -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Into It?">
@@ -235,6 +235,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .iamdlg .btn{width:100%;margin-top:16px}
 .iamdlg #iamSkip{display:block;margin:6px auto 0}
 .rhead .iam{margin-top:8px;font-weight:600;color:var(--ink)}
+.rhead .iam .pron{font-weight:600;color:var(--ink-2)}
 .rhead .iam b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.04em;color:var(--pink-txt)}
 /* the looping tap demo in the Quick pick hint */
 .tapdemo{border:var(--rule);background:var(--paper);padding:18px 12px 12px;margin-bottom:12px;display:flex;flex-direction:column;align-items:center;gap:14px}
@@ -257,6 +258,14 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .word,.mast h1{cursor:pointer}
 .dotfx{position:fixed;z-index:9000;border-radius:50%;pointer-events:none}
 .itemdlg{overflow:visible}
+.fbdlg h2{font-size:clamp(32px,10vw,44px);margin:4px 0 8px}
+.fbdlg > p:not(.caps){font-size:15px;color:var(--ink-2);margin-bottom:10px}
+.fbdlg textarea{width:100%;min-height:120px;resize:vertical;border:var(--rule);background:var(--paper);color:var(--ink);font:inherit;font-size:16px;padding:10px 12px;margin-bottom:8px}
+.fbdlg textarea:focus{outline:3px solid var(--pink);outline-offset:2px}
+.fbdlg .fbnote{font-size:13px !important}
+.fbdlg .btn{width:100%;margin-top:4px}
+.fbdlg #fbcancel{display:block;margin:6px auto 0}
+.fbhp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .bodydlg #bodyclose{display:block;margin:6px auto 0}
 .field input[type=text]{width:100%;min-height:52px;border:var(--rule);background:var(--sheet);padding:0 14px;font-size:17px;border-radius:0}
 .field input::placeholder{color:var(--hint)}
@@ -468,7 +477,7 @@ details.group:not([open]){padding-bottom:6px}
     <div class="dots" aria-hidden="true"></div>
     <button class="iconbtn themebtn" type="button" aria-label="Switch light or dark"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button><button class="iconbtn langbtn" type="button" aria-label="Language">EN</button>
     <h1 class="display" aria-label="Into it?"><span class="ov" data-t="Into" aria-hidden="true">Into</span><span class="ov b" data-t="it?" aria-hidden="true">it?</span></h1>
-    <p>Swipe through the list and say what you're into, and what you're not. Then share it with a partner.</p>
+    <p>Swipe through the list and say what you're into, and what you're not. Then share it with your partners, or anyone you play with.</p>
   </header>
 
   <section class="how" aria-label="How swiping works">
@@ -482,6 +491,11 @@ details.group:not([open]){padding-bottom:6px}
   <div class="field">
     <label for="name">Name on your sheet <span style="font-weight:400;color:var(--ink-2)">(optional)</span></label>
     <input id="name" type="text" maxlength="30" autocomplete="off" placeholder="A nickname is fine">
+  </div>
+
+  <div class="field">
+    <label for="pron">Pronouns <span style="font-weight:400;color:var(--ink-2)">(optional)</span></label>
+    <input id="pron" type="text" maxlength="24" autocomplete="off" placeholder="they/them, she/her, he/him…">
   </div>
 
   <p class="bodyline" id="bodyline" hidden><span id="bodytxt"></span> <button class="link" id="bodychange" type="button">Change</button></p>
@@ -505,6 +519,7 @@ details.group:not([open]){padding-bottom:6px}
 
   <p class="fine">Your answers stay on this device. Nothing is sent anywhere unless you share it.</p>
   <p class="fine">Tap the INTO IT? title any time to hide the screen.</p>
+  <p class="fine" id="fbrow" hidden><button class="link fblink" type="button">Give feedback</button></p>
 </main>
 
 <!-- DECK -->
@@ -638,6 +653,17 @@ details.group:not([open]){padding-bottom:6px}
 
 <div class="cover" id="cover" hidden role="button" tabindex="0" aria-label="Tap to go back"><span>Tap to go back</span></div>
 
+<dialog class="bodydlg fbdlg" id="fbdlg" aria-labelledby="fbT">
+  <p class="caps">Feedback</p>
+  <h2 class="display" id="fbT">Ideas? Bugs?</h2>
+  <p>Tell us what to add, change or fix.</p>
+  <textarea id="fbtext" maxlength="1000" rows="5" aria-labelledby="fbT"></textarea>
+  <input id="fbhp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="fbhp">
+  <p class="fbnote">Only the text you write is sent. No answers, no name, nothing else.</p>
+  <button class="btn primary" id="fbsend" type="button">Send</button>
+  <button class="link" id="fbcancel" type="button">Cancel</button>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -724,6 +750,13 @@ const IAM = [
   ["top","Top","You like being the one doing it"],["bottom","Bottom","You like being on the receiving end"],["vers","Vers","Top or bottom, either works"],["side","Side","You'd rather skip penetration"],["giver","Giver","You get off on giving pleasure"],
 ];
 const IAM_KEYS = IAM.map(x => x[0]);
+/* one line under a sheet's title: pronouns, then I'm a… */
+function aboutLine(pron, iam, lead) {
+  const bits = [];
+  if (pron) bits.push(`<span class="pron">${esc(pron)}</span>`);
+  if (iam && iam.length) bits.push(lead(`<b>${esc(iamText(iam))}</b>`));
+  return bits.length ? `<p class="iam">${bits.join(" · ")}</p>` : "";
+}
 const iamText = keys => IAM.filter(x => (keys || []).includes(x[0])).map(x => x[1]).join(" · ");
 
 const ANS = {
@@ -748,8 +781,8 @@ const LANG = (() => {
   return l;
 })();
 document.documentElement.lang = LANG === "pt" ? "pt-BR" : "en";
-const PT_UI = {"Switch to light mode":"Mudar pro modo claro","Switch to dark mode":"Mudar pro modo escuro","Switch light or dark": "Alternar claro ou escuro", "Swipe through the list and say what you're into, and what you're not. Then share it with a partner.": "Deslize pela lista e diga do que você curte e do que não curte. Depois, compartilhe com quem você quiser.", "How swiping works": "Como funciona o deslize", "Love it": "Amo", "No": "Não", "Yes": "Sim", "Curious": "Curiose", "One card": "Uma carta", "at a time": "de cada vez", "Name on your sheet": "Nome na sua ficha", "(optional)": "(opcional)", "A nickname is fine": "Pode ser um apelido", "Change": "Mudar", "What to cover": "O que incluir", "Select all": "Selecionar tudo", "Clear all": "Limpar tudo", "I'm 18 or older, and I'm filling this in for myself.": "Tenho 18 anos ou mais e estou respondendo por mim.", "Start swiping": "Começar a deslizar", "Answer the rest": "Responder o resto", "Quick pick · tap what you're into": "Escolha rápida · toque no que você curte", "My sheet": "Minha ficha", "Start over": "Recomeçar", "Your answers stay on this device. Nothing is sent anywhere unless you share it.": "Suas respostas ficam neste dispositivo. Nada é enviado a lugar nenhum, a menos que você compartilhe.", "Back to start": "Voltar ao início", "Undo last card": "Desfazer a última carta", "See my sheet": "Ver minha ficha", "Skip for now": "Pular por agora", "Skip this category": "Pular esta categoria", "Answer": "Responder", "Quick pick": "Escolha rápida", "Show descriptions": "Mostrar descrições", "Hide descriptions": "Esconder descrições", "Back": "Voltar", "Make the rest No and see my sheet": "Marcar o resto como Não e ver minha ficha", "Done · see my sheet": "Concluir · ver minha ficha", "Before you start": "Antes de começar", "Pick any that fit, or none. It only goes on your sheet; every question still shows.": "Escolha quantos quiser, ou nenhum. Só aparece na sua ficha; todas as perguntas continuam aparecendo.", "In charge": "No comando", "In bed": "Na cama", "Done": "Concluir", "Skip": "Pular", "Tap a tag more than once to choose how much:": "Toque mais de uma vez numa etiqueta pra escolher o quanto:", "1 tap": "1 toque", "2 taps": "2 toques", "3 taps": "3 toques", "4 taps": "4 toques", "Clear": "Limpar", "Tags marked": "Etiquetas com", "ask who it's for first.": "perguntam primeiro pra quem é.", "Anything you leave blank counts as No": "O que ficar em branco conta como Não", "when you move to the next category. You can change it later.": "quando você passar pra próxima categoria. Dá pra mudar depois.", "Got it": "Entendi", "I have a": "Eu tenho", "Pole": "Pole", "Hole": "Hole", "Both / show me everything": "Os dois / mostrar tudo", "So you only get the questions that fit your body. You can change it from the start page.": "Assim você só recebe as perguntas que fazem sentido pro seu corpo. Dá pra mudar na página inicial.", "Not now": "Agora não", "New kind of card": "Novo tipo de carta", "Who's it for?": "Pra quem é?", "Some things can go either way. For those, you first swipe": "Algumas coisas valem pros dois lados. Nesses casos, primeiro você desliza", "who": "pra quem", "it's for:": "é:", "How the who cards work": "Como funcionam as cartas de quem", "Me / giving": "Eu / fazendo", "Neither": "Ninguém", "Who?": "Quem?", "Both": "Ambes", "both": "ambes", "Partner / receiving": "Parceire / recebendo", "The card names the two sides. Pick anyone and the next card asks how much you're into it, as usual.": "A carta mostra os dois lados. Escolhendo alguém, a próxima carta pergunta o quanto você curte, como sempre.", "Clear your sheet?": "Limpar sua ficha?", "This clears all your answers, your name and your pole / hole pick. It can't be undone.": "Isso apaga todas as suas respostas, seu nome e sua escolha de pole / hole. Não dá pra desfazer.", "Clear and start over": "Limpar e recomeçar", "Keep my sheet": "Manter minha ficha", "Category mix": "Mistura por categoria", "Nothing here yet.": "Nada aqui ainda.", "Share image": "Compartilhar imagem", "Copy link": "Copiar link", "By answer": "Por resposta", "By category": "Por categoria", "No answers yet. Swipe a few cards and your sheet fills in here.": "Nenhuma resposta ainda. Deslize algumas cartas e sua ficha aparece aqui.", "Answers live only in this browser. The link and image carry a copy of them; anyone you send them to can see them.": "As respostas ficam só neste navegador. O link e a imagem levam uma cópia; quem receber consegue ver.", "Compare with mine": "Comparar com a minha", "Back to my sheet": "Voltar pra minha ficha", "Make my own sheet": "Fazer minha ficha", "You both love": "Ambes amam", "You're both into": "Ambes curtem", "Worth exploring": "Vale explorar", "No shared loves yet.": "Nenhum amor em comum ainda.", "Only what you both said yes to, or are curious about. Anything either of you said no to, or skipped, stays hidden.": "Só o que ambes disseram sim, ou têm curiosidade. O que qualquer pessoa disse não, ou pulou, fica escondido.", "Nothing left blank.": "Nada ficou em branco.", "Please confirm you're 18 or older first.": "Confirme primeiro que você tem 18 anos ou mais.", "Pick at least one category to cover.": "Escolha pelo menos uma categoria.", "You've answered everything here.": "Você já respondeu tudo aqui.", "Cleared. Fresh sheet.": "Pronto, ficha limpa.", "That's the whole stack. Here's your sheet.": "Acabaram as cartas. Aqui está sua ficha.", "Link copied. Send it to your partner.": "Link copiado. Mande pra quem você quiser.", "Copy this link:": "Copie este link:", "Printing your sheet…": "Imprimindo sua ficha…", "Answer a few cards with Love it, Yes or Curious first.": "Responda algumas cartas com Amo, Sim ou Curiose primeiro.", "Image saved.": "Imagem salva.", "That link looks broken. Ask for a fresh one.": "Esse link parece quebrado. Peça um novo.", "My Into It? sheet": "Minha ficha no Into It?", "Showing every question": "Mostrando todas as perguntas", "Pick who": "Escolha quem", "Language": "Idioma", "Undo": "Desfazer", "Notes": "Notas", "Tap to go back": "Toque pra voltar", "Tap the INTO IT? title any time to hide the screen.": "Toque no título INTO IT? a qualquer momento pra esconder a tela."};
-const PT_TF = {"Continue · {n} left": "Continuar · faltam {n}", "Tap a single tag to cycle Yes, Love it, Curious. Tags marked + ask who: {a}, {b} or both. Blanks count as No.": "Toque numa etiqueta pra alternar entre Sim, Amo e Curiose. Etiquetas com + perguntam quem: {a}, {b} ou ambes. O que ficar em branco conta como Não.", "Tap what you're into. Tap again for Love it, then Curious, then clear. Blanks count as No.": "Toque no que você curte. Toque de novo pra Amo, depois Curiose, depois limpar. O que ficar em branco conta como Não.", "Next: {cat}": "Próxima: {cat}", "Marked {n} blank answers as No.": "{n} respostas em branco marcadas como Não.", "{a} or {b}, both, or neither": "{a} ou {b}, ambes ou ninguém", "{role} · how into it?": "{role} · o quanto você curte?", "Skipped {cat}. You can come back to it later.": "{cat} pulada. Dá pra voltar depois.", "{name}'s sheet": "Ficha de {name}", "Your sheet": "Sua ficha", "I'm a {x}": "Sou {x}", "{who} is a {x}": "{who} é {x}", "{n} of {total} answered.": "{n} de {total} respondidas.", " Tap any item under “By category” to change it.": " Toque em qualquer item em “Por categoria” pra mudar.", "Keep swiping · {n} left": "Continuar deslizando · faltam {n}", "{n} answers shared with you.": "{n} respostas compartilhadas com você.", "Your partner": "Parceire", "Partner": "Parceire", "You: {a} · {who}: {b}": "Você: {a} · {who}: {b}", "Both: {r}": "Ambes: {r}", "You &amp; {who}": "Você &amp; {who}", "You:": "Você:", "In the right-hand tags, the first is your answer, the second is {who}'s.": "Nas etiquetas à direita, a primeira é a sua resposta e a segunda é de {who}.", "Back to {who}'s sheet": "Voltar pra ficha de {who}", "Make your own: ": "Faça a sua: ", "I'M A": "SOU", "{label}, who is it for?": "{label}, pra quem é?"};
+const PT_UI = {"Switch to light mode":"Mudar pro modo claro","Switch to dark mode":"Mudar pro modo escuro","Switch light or dark": "Alternar claro ou escuro", "Swipe through the list and say what you're into, and what you're not. Then share it with your partners, or anyone you play with.": "Deslize pela lista e diga do que você curte e do que não curte. Depois, compartilhe com suas parcerias, ou com quem você quiser.", "How swiping works": "Como funciona o deslize", "Love it": "Amo", "No": "Não", "Yes": "Sim", "Curious": "Curiose", "One card": "Uma carta", "at a time": "de cada vez", "Name on your sheet": "Nome na sua ficha", "(optional)": "(opcional)", "A nickname is fine": "Pode ser um apelido", "Change": "Mudar", "What to cover": "O que incluir", "Select all": "Selecionar tudo", "Clear all": "Limpar tudo", "I'm 18 or older, and I'm filling this in for myself.": "Tenho 18 anos ou mais e estou respondendo por mim.", "Start swiping": "Começar a deslizar", "Answer the rest": "Responder o resto", "Quick pick · tap what you're into": "Escolha rápida · toque no que você curte", "My sheet": "Minha ficha", "Start over": "Recomeçar", "Your answers stay on this device. Nothing is sent anywhere unless you share it.": "Suas respostas ficam neste dispositivo. Nada é enviado a lugar nenhum, a menos que você compartilhe.", "Back to start": "Voltar ao início", "Undo last card": "Desfazer a última carta", "See my sheet": "Ver minha ficha", "Skip for now": "Pular por agora", "Skip this category": "Pular esta categoria", "Answer": "Responder", "Quick pick": "Escolha rápida", "Show descriptions": "Mostrar descrições", "Hide descriptions": "Esconder descrições", "Back": "Voltar", "Make the rest No and see my sheet": "Marcar o resto como Não e ver minha ficha", "Done · see my sheet": "Concluir · ver minha ficha", "Before you start": "Antes de começar", "Pick any that fit, or none. It only goes on your sheet; every question still shows.": "Escolha quantos quiser, ou nenhum. Só aparece na sua ficha; todas as perguntas continuam aparecendo.", "In charge": "No comando", "In bed": "Na cama", "Done": "Concluir", "Skip": "Pular", "Tap a tag more than once to choose how much:": "Toque mais de uma vez numa etiqueta pra escolher o quanto:", "1 tap": "1 toque", "2 taps": "2 toques", "3 taps": "3 toques", "4 taps": "4 toques", "Clear": "Limpar", "Tags marked": "Etiquetas com", "ask who it's for first.": "perguntam primeiro pra quem é.", "Anything you leave blank counts as No": "O que ficar em branco conta como Não", "when you move to the next category. You can change it later.": "quando você passar pra próxima categoria. Dá pra mudar depois.", "Got it": "Entendi", "I have a": "Eu tenho", "Pole": "Pole", "Hole": "Hole", "Both / show me everything": "Os dois / mostrar tudo", "So you only get the questions that fit your body. You can change it from the start page.": "Assim você só recebe as perguntas que fazem sentido pro seu corpo. Dá pra mudar na página inicial.", "Not now": "Agora não", "New kind of card": "Novo tipo de carta", "Who's it for?": "Pra quem é?", "Some things can go either way. For those, you first swipe": "Algumas coisas valem pros dois lados. Nesses casos, primeiro você desliza", "who": "pra quem", "it's for:": "é:", "How the who cards work": "Como funcionam as cartas de quem", "Me / giving": "Eu / fazendo", "Neither": "Ninguém", "Who?": "Quem?", "Both": "Ambes", "both": "ambes", "Partner / receiving": "Parceire / recebendo", "The card names the two sides. Pick anyone and the next card asks how much you're into it, as usual.": "A carta mostra os dois lados. Escolhendo alguém, a próxima carta pergunta o quanto você curte, como sempre.", "Clear your sheet?": "Limpar sua ficha?", "This clears all your answers, your name and your pole / hole pick. It can't be undone.": "Isso apaga todas as suas respostas, seu nome e sua escolha de pole / hole. Não dá pra desfazer.", "Clear and start over": "Limpar e recomeçar", "Keep my sheet": "Manter minha ficha", "Category mix": "Mistura por categoria", "Nothing here yet.": "Nada aqui ainda.", "Share image": "Compartilhar imagem", "Copy link": "Copiar link", "By answer": "Por resposta", "By category": "Por categoria", "No answers yet. Swipe a few cards and your sheet fills in here.": "Nenhuma resposta ainda. Deslize algumas cartas e sua ficha aparece aqui.", "Answers live only in this browser. The link and image carry a copy of them; anyone you send them to can see them.": "As respostas ficam só neste navegador. O link e a imagem levam uma cópia; quem receber consegue ver.", "Compare with mine": "Comparar com a minha", "Back to my sheet": "Voltar pra minha ficha", "Make my own sheet": "Fazer minha ficha", "You both love": "Ambes amam", "You're both into": "Ambes curtem", "Worth exploring": "Vale explorar", "No shared loves yet.": "Nenhum amor em comum ainda.", "Only what you both said yes to, or are curious about. Anything either of you said no to, or skipped, stays hidden.": "Só o que ambes disseram sim, ou têm curiosidade. O que qualquer pessoa disse não, ou pulou, fica escondido.", "Nothing left blank.": "Nada ficou em branco.", "Please confirm you're 18 or older first.": "Confirme primeiro que você tem 18 anos ou mais.", "Pick at least one category to cover.": "Escolha pelo menos uma categoria.", "You've answered everything here.": "Você já respondeu tudo aqui.", "Cleared. Fresh sheet.": "Pronto, ficha limpa.", "That's the whole stack. Here's your sheet.": "Acabaram as cartas. Aqui está sua ficha.", "Link copied. Send it to whoever you like.": "Link copiado. Mande pra quem você quiser.", "Copy this link:": "Copie este link:", "Printing your sheet…": "Imprimindo sua ficha…", "Answer a few cards with Love it, Yes or Curious first.": "Responda algumas cartas com Amo, Sim ou Curiose primeiro.", "Image saved.": "Imagem salva.", "That link looks broken. Ask for a fresh one.": "Esse link parece quebrado. Peça um novo.", "My Into It? sheet": "Minha ficha no Into It?", "Showing every question": "Mostrando todas as perguntas", "Pick who": "Escolha quem", "Language": "Idioma", "Give feedback": "Mandar sugestão", "Feedback": "Sugestões", "Ideas? Bugs?": "Ideias? Bugs?", "Tell us what to add, change or fix.": "Conta pra gente o que adicionar, mudar ou consertar.", "Only the text you write is sent. No answers, no name, nothing else.": "Só o texto que você escrever é enviado. Sem respostas, sem nome, sem mais nada.", "Send": "Enviar", "Cancel": "Cancelar", "One message a minute, please.": "Uma mensagem por minuto, por favor.", "Sent. Thank you!": "Enviado. Valeu!", "Couldn't send. Check your connection and try again.": "Não deu pra enviar. Confere a conexão e tenta de novo.", "Pronouns": "Pronomes", "they/them, she/her, he/him…": "elu/delu, ela/dela, ele/dele…", "Undo": "Desfazer", "Notes": "Notas", "Tap to go back": "Toque pra voltar", "Tap the INTO IT? title any time to hide the screen.": "Toque no título INTO IT? a qualquer momento pra esconder a tela."};
+const PT_TF = {"Continue · {n} left": "Continuar · faltam {n}", "Tap a single tag to cycle Yes, Love it, Curious. Tags marked + ask who: {a}, {b} or both. Blanks count as No.": "Toque numa etiqueta pra alternar entre Sim, Amo e Curiose. Etiquetas com + perguntam quem: {a}, {b} ou ambes. O que ficar em branco conta como Não.", "Tap what you're into. Tap again for Love it, then Curious, then clear. Blanks count as No.": "Toque no que você curte. Toque de novo pra Amo, depois Curiose, depois limpar. O que ficar em branco conta como Não.", "Next: {cat}": "Próxima: {cat}", "Marked {n} blank answers as No.": "{n} respostas em branco marcadas como Não.", "{a} or {b}, both, or neither": "{a} ou {b}, ambes ou ninguém", "{role} · how into it?": "{role} · o quanto você curte?", "Skipped {cat}. You can come back to it later.": "{cat} pulada. Dá pra voltar depois.", "{name}'s sheet": "Ficha de {name}", "Your sheet": "Sua ficha", "I'm a {x}": "Sou {x}", "{who} is a {x}": "{who} é {x}", "{n} of {total} answered.": "{n} de {total} respondidas.", " Tap any item under “By category” to change it.": " Toque em qualquer item em “Por categoria” pra mudar.", "Keep swiping · {n} left": "Continuar deslizando · faltam {n}", "{n} answers shared with you.": "{n} respostas compartilhadas com você.", "Someone":"Alguém","Them":"Essa pessoa", "You: {a} · {who}: {b}": "Você: {a} · {who}: {b}", "Both: {r}": "Ambes: {r}", "You &amp; {who}": "Você &amp; {who}", "You:": "Você:", "In the right-hand tags, the first is your answer, the second is {who}'s.": "Nas etiquetas à direita, a primeira é a sua resposta e a segunda é de {who}.", "Back to {who}'s sheet": "Voltar pra ficha de {who}", "Make your own: ": "Faça a sua: ", "I'M A": "SOU", "{label}, who is it for?": "{label}, pra quem é?"};
 const t = s => LANG === "pt" && PT_UI[s] != null ? PT_UI[s] : s;
 const tf = (s, v = {}) => (LANG === "pt" && PT_TF[s] != null ? PT_TF[s] : s).replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k] : m);
 if (LANG === "pt") {
@@ -810,7 +843,7 @@ const myAns = () => Object.fromEntries(Object.entries(S.answers).filter(([s]) =>
    STATE (localStorage)
    ============================================================ */
 const KEY = "intoit:v1";
-const fresh = () => ({ v:1, name:"", body:"", iam:[], iamAsked:false, adult:false, seenWho:false, answers:{}, cats:CATS.map(c => c.id), queue:[], pos:0, hist:[] });
+const fresh = () => ({ v:1, name:"", pron:"", body:"", iam:[], iamAsked:false, adult:false, seenWho:false, answers:{}, cats:CATS.map(c => c.id), queue:[], pos:0, hist:[] });
 let S = fresh();
 try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.v === 1) S = Object.assign(fresh(), raw); } catch (e) {}
 /* categories added after someone first saved their picks start selected for them */
@@ -846,6 +879,7 @@ function shareUrl() {
   u.hash = "";
   const p = new URLSearchParams();
   if (S.name) p.set("n", S.name);
+  if (S.pron) p.set("p", S.pron);
   if (S.iam.length) p.set("r", S.iam.join("."));
   p.set("s", encode(myAns()));
   return u.toString().replace(/#$/, "") + "#" + p.toString();
@@ -904,6 +938,34 @@ function setCover(on) {
 document.addEventListener("click", e => { if (e.target.closest(".word, .mast h1")) setCover(true); });
 $("#cover").addEventListener("click", () => setCover(false));
 $("#cover").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); setCover(false); } });
+/* Feedback: the only thing that ever leaves the device on its own, and only when the person presses Send.
+   It posts just the typed text (and the UI language) to a Google Apps Script web app that forwards it to Telegram
+   (see tools/feedback/Code.gs). Leave FEEDBACK_URL empty to hide the button. */
+const FEEDBACK_URL = "";
+const fbLink = () => FEEDBACK_URL ? `<p class="fine"><button class="link fblink" type="button">${t("Give feedback")}</button></p>` : "";
+$("#fbrow").hidden = !FEEDBACK_URL;
+document.addEventListener("click", e => {
+  if (!e.target.closest(".fblink")) return;
+  const d = $("#fbdlg"); d.classList.remove("closing"); $("#fbsend").disabled = false; d.showModal(); $("#fbtext").focus();
+});
+$("#fbcancel").onclick = () => closeCard($("#fbdlg"));
+$("#fbsend").onclick = async () => {
+  const text = $("#fbtext").value.trim();
+  if (!text) { $("#fbtext").focus(); return; }
+  let last = 0; try { last = +localStorage.getItem("intoit-fb") || 0; } catch (_) {}
+  if (Date.now() - last < 60000) { toast(t("One message a minute, please.")); return; }
+  $("#fbsend").disabled = true;
+  try {
+    await fetch(FEEDBACK_URL, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body:JSON.stringify({ text:text.slice(0, 1000), lang:LANG, hp:$("#fbhp").value }) });
+    try { localStorage.setItem("intoit-fb", String(Date.now())); } catch (_) {}
+    $("#fbtext").value = "";
+    closeCard($("#fbdlg"), () => toast(t("Sent. Thank you!")));
+  } catch (err) {
+    $("#fbsend").disabled = false;
+    toast(t("Couldn't send. Check your connection and try again."));
+  }
+};
 /* EN/PT: flip, remember on this device, reload (answers are kept) */
 document.addEventListener("click", e => {
   if (!e.target.closest(".langbtn")) return;
@@ -927,6 +989,7 @@ const slotLabel = s => { const d = SLOTS.get(s); return d.role ? `${d.label} · 
 function renderIntro(stay) {
   const focused = stay && document.activeElement && document.activeElement.dataset.cat;
   $("#name").value = S.name;
+  $("#pron").value = S.pron || "";
   $("#adult").checked = S.adult;
   $("#bodyline").hidden = !S.body;
   $("#bodytxt").innerHTML = (S.body === "all" ? t("Showing every question") : S.body ? `${t("I have a")} <b>${BODY[S.body]}</b>` : "")
@@ -951,6 +1014,7 @@ $("#chips").addEventListener("click", e => {
 });
 $("#allcats").onclick = () => { S.cats = S.cats.length === CATS.length ? [] : CATS.map(c => c.id); S.queue = []; S.pos = 0; save(); renderIntro(true); };
 $("#name").addEventListener("input", e => { S.name = e.target.value.trim().slice(0, 30); save(); });
+$("#pron").addEventListener("input", e => { S.pron = e.target.value.trim().slice(0, 24); save(); });
 /* body pick: a card shown when answering starts (or from "Change" on the intro) */
 /* body pick: a card over the deck, shown when swiping starts and no body is picked yet */
 let bodyPicked = false, bodyNext = null;
@@ -1550,7 +1614,7 @@ function renderResults() {
     </div>
     <header class="rhead">
       <h1 class="display">${ov(S.name ? tf("{name}'s sheet", { name:esc(S.name) }) : tf("Your sheet"))}</h1>
-      ${S.iam.length ? `<p class="iam">${tf("I'm a {x}", { x:`<b>${esc(iamText(S.iam))}</b>` })}</p>` : ""}
+      ${aboutLine(S.pron, S.iam, x => tf("I'm a {x}", { x }))}
       <p>${tf("{n} of {total} answered.", { n, total })}${some ? tf(" Tap any item under “By category” to change it.") : ""}</p>
     </header>
     ${some ? tallyHtml(mine) : ""}
@@ -1565,6 +1629,7 @@ function renderResults() {
     </div>
     <div id="rbody">${view === "answer" ? catMixHtml(mine) + byAnswerHtml(mine) : byCategoryHtml(mine, true)}</div>`
     : `<div class="note"><p>No answers yet. Swipe a few cards and your sheet fills in here.</p></div>`}
+    ${fbLink()}
     <p class="foot">Answers live only in this browser. The link and image carry a copy of them; anyone you send them to can see them.</p>`;
   show("results");
   $("#rHome").onclick = () => renderIntro();
@@ -1598,24 +1663,25 @@ async function copyLink() {
   const url = shareUrl();
   try {
     if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({ title:t("My Into It? sheet"), url }); return; }
-    await navigator.clipboard.writeText(url); toast("Link copied. Send it to your partner.");
+    await navigator.clipboard.writeText(url); toast("Link copied. Send it to whoever you like.");
   } catch (e) {
     if (e && e.name === "AbortError") return;
     prompt(t("Copy this link:"), url);
   }
 }
 
-function renderShared(ans, name, iam) {
+function renderShared(ans, name, iam, pron) {
+  pron = pron || "";
   iam = iam || [];
   shared = { ans, name, iam };
-  const who = name || tf("Your partner");
+  const who = name || tf("Someone");
   const mine = answeredCount(myAns()) > 0;
   const r = $("#results");
   r.innerHTML = `
     <div class="rtop"><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>${themeBtn()}</div>
     <header class="rhead">
       <h1 class="display">${ov(tf("{name}'s sheet", { name:esc(who) }))}</h1>
-      ${iam.length ? `<p class="iam">${tf("{who} is a {x}", { who:esc(who), x:`<b>${esc(iamText(iam))}</b>` })}</p>` : ""}
+      ${aboutLine(pron, iam, x => tf("{who} is a {x}", { who:esc(who), x }))}
       <p>${tf("{n} answers shared with you.", { n:itemsAny(ans) })}</p>
     </header>
     ${tallyHtml(ans)}
@@ -1630,14 +1696,15 @@ function renderShared(ans, name, iam) {
     <div>${view === "answer" ? catMixHtml(ans) + byAnswerHtml(ans) : byCategoryHtml(ans, false)}</div>`;
   show("results");
   r.onclick = null;
-  r.querySelectorAll(".seg button").forEach(b => b.onclick = () => { view = b.dataset.v; renderShared(ans, name, iam); });
-  if ($("#cmp")) $("#cmp").onclick = () => renderCompare(ans, name, iam);
+  r.querySelectorAll(".seg button").forEach(b => b.onclick = () => { view = b.dataset.v; renderShared(ans, name, iam, pron); });
+  if ($("#cmp")) $("#cmp").onclick = () => renderCompare(ans, name, iam, pron);
   $("#own").onclick = () => { history.replaceState(null, "", location.pathname + location.search); mine ? renderResults() : renderIntro(); };
 }
 
-function renderCompare(theirs, name, iam) {
+function renderCompare(theirs, name, iam, pron) {
+  pron = pron || "";
   iam = iam || [];
-  const who = name || tf("Partner");
+  const who = name || tf("Them");
   const groups = { both:[], yes:[], maybe:[] };
   for (const c of CATS) for (const [id, label] of c.items) {
     const roles = c.roles || [null];
@@ -1663,7 +1730,7 @@ function renderCompare(theirs, name, iam) {
     <div class="rtop"><button class="iconbtn" id="cBack" type="button" aria-label="${tf("Back to {who}'s sheet", { who:esc(who) })}">${icon("back")}</button><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>${themeBtn()}</div>
     <header class="rhead">
       <h1 class="display">${ov(tf("You &amp; {who}", { who:esc(who) }))}</h1>
-      ${S.iam.length || iam.length ? `<p class="iam">${S.iam.length ? `${tf("You:")} <b>${esc(iamText(S.iam))}</b>` : ""}${S.iam.length && iam.length ? "<br>" : ""}${iam.length ? `${esc(who)}: <b>${esc(iamText(iam))}</b>` : ""}</p>` : ""}
+      ${S.iam.length || iam.length || S.pron || pron ? `<p class="iam">${tf("You:")} ${[S.pron && `<span class="pron">${esc(S.pron)}</span>`, S.iam.length && `<b>${esc(iamText(S.iam))}</b>`].filter(Boolean).join(" · ")}<br>${esc(who)}: ${[pron && `<span class="pron">${esc(pron)}</span>`, iam.length && `<b>${esc(iamText(iam))}</b>`].filter(Boolean).join(" · ")}</p>` : ""}
       <p>Only what you both said yes to, or are curious about. Anything either of you said no to, or skipped, stays hidden.</p>
     </header>
     ${sec("You both love", "g-3", groups.both, "No shared loves yet.")}
@@ -1672,7 +1739,7 @@ function renderCompare(theirs, name, iam) {
     <p class="foot">${tf("In the right-hand tags, the first is your answer, the second is {who}'s.", { who:esc(who) })}</p>`;
   show("results");
   r.onclick = null;
-  $("#cBack").onclick = () => renderShared(theirs, name, iam);
+  $("#cBack").onclick = () => renderShared(theirs, name, iam, pron);
 }
 
 /* ============================================================
@@ -1745,7 +1812,7 @@ async function shareImage(ans, name) {
   ctx.fillStyle = "#e0207f"; ctx.fillText("INTO IT?", P, P + 99);
   const titleW = ctx.measureText("INTO IT?").width;
   ctx.font = '600 36px "Work Sans"'; ctx.fillStyle = "#1d1a2e";
-  const nameText = name ? tf("{name}'s sheet", { name }) : t("My sheet");
+  const nameText = (name ? tf("{name}'s sheet", { name }) : t("My sheet")) + (S.pron ? ` (${S.pron})` : "");
   ctx.fillText(nameText, P + titleW + 40, P + 99);
   if (S.iam.length) {
     const nx = P + titleW + 40 + ctx.measureText(nameText).width;
@@ -1807,7 +1874,7 @@ function route() {
   const p = new URLSearchParams(location.hash.slice(1));
   if (p.has("s")) {
     const iam = (p.get("r") || "").split(".").filter(k => IAM_KEYS.includes(k));
-    try { renderShared(decode(p.get("s")), (p.get("n") || "").slice(0, 30), iam); return; }
+    try { renderShared(decode(p.get("s")), (p.get("n") || "").slice(0, 30), iam, (p.get("p") || "").slice(0, 24)); return; }
     catch (e) { toast("That link looks broken. Ask for a fresh one."); }
   }
   renderIntro();
