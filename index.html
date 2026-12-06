@@ -394,6 +394,24 @@ footer.fine .link{padding:0;min-height:36px}
 .card.held{transition:none;cursor:grabbing}
 .card.enter{animation:enter .42s var(--ease)}
 @keyframes enter{from{transform:translateY(-40px) rotate(-3deg);opacity:0}}
+/* small motions: press in, a wobble on tap that also points at the four swipe directions, the side tag sliding in */
+.card.pressed{animation:press .16s var(--ease) forwards}
+@keyframes press{to{transform:scale(.975) rotate(-.4deg)}}
+.card.tapped{animation:wobble .5s var(--ease)}
+@keyframes wobble{20%{transform:rotate(-2.2deg) scale(.99)}45%{transform:rotate(1.6deg)}70%{transform:rotate(-.7deg)}}
+.stage.peek .hint{opacity:1}
+.stage.peek .h-up{animation:nudge-up .7s var(--ease)}
+.stage.peek .h-dn{animation:nudge-dn .7s var(--ease)}
+.stage.peek .h-lt{animation:nudge-lt .7s var(--ease)}
+.stage.peek .h-rt{animation:nudge-rt .7s var(--ease)}
+@keyframes nudge-up{40%{translate:0 -7px}}
+@keyframes nudge-dn{40%{translate:0 7px}}
+@keyframes nudge-lt{40%{translate:-7px 0}}
+@keyframes nudge-rt{40%{translate:7px 0}}
+.card[data-depth="0"] .role b{animation:tagin .35s var(--ease) .08s both}
+@keyframes tagin{from{transform:translateX(-14px) rotate(-4deg);opacity:0}}
+.chip[aria-pressed]::before{display:inline-block}
+.chip[aria-pressed=true]::before{animation:pop .3s var(--ease)}
 .card{background-image:var(--grain)}
 .card::before{content:"";position:absolute;inset:0;background:var(--tone) 0 0/8px 100% repeat-x;pointer-events:none}
 .card .head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;padding-bottom:10px;border-bottom:2px solid var(--blue)}
@@ -413,7 +431,7 @@ footer.fine .link{padding:0;min-height:36px}
 .skiprow{display:flex;justify-content:center;gap:16px;margin-top:-4px}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tab{min-height:64px;border:var(--rule);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:var(--display);font-size:12px;line-height:1.05;text-transform:uppercase;letter-spacing:.03em;text-align:center;padding:6px 2px;transition:transform .15s var(--ease)}
-.tab:active{transform:translateY(2px)}
+.tab:active{transform:translateY(2px) scale(.96)}
 .tab svg{width:22px;height:22px}
 
 /* answer inks: one per answer, used everywhere */
@@ -1621,13 +1639,14 @@ pile.addEventListener("pointerdown", e => {
   const el = e.target.closest('.card[data-depth="0"]');
   if (!el || busy) return;
   el.setPointerCapture(e.pointerId);
-  el.classList.add("held");
+  el.classList.add("held"); el.classList.remove("tapped"); el.classList.add("pressed");
   drag = { el, x:e.clientX, y:e.clientY, t:performance.now(), dx:0, dy:0 };
 });
 pile.addEventListener("pointermove", e => {
   if (!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.dx = dx; drag.dy = dy;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) > 4) drag.el.classList.remove("pressed");
   drag.el.style.transform = `translate(${dx}px,${dy}px) rotate(${dx * .05}deg)`;
   const ax = Math.abs(dx), ay = Math.abs(dy), dist = Math.max(ax, ay);
   const a = dist < 18 ? 0 : ax > ay ? (dx > 0 ? 2 : 1) : (dy < 0 ? 3 : 4);
@@ -1639,7 +1658,12 @@ function endDrag(e) {
   const ax = Math.abs(dx), ay = Math.abs(dy), dist = Math.max(ax, ay);
   const v = dist / Math.max(1, performance.now() - t);
   const a = ax > ay ? (dx > 0 ? 2 : 1) : (dy < 0 ? 3 : 4);
+  el.classList.remove("pressed");
   if (dist > 100 || (dist > 45 && v > .6)) { answer(a); return; }
+  if (dist < 6 && performance.now() - t < 350) {  /* a tap: wobble and show where it can go */
+    el.classList.add("tapped"); stage.classList.add("peek");
+    clearTimeout(endDrag.peek); endDrag.peek = setTimeout(() => { stage.classList.remove("peek"); el.classList.remove("tapped"); }, 720);
+  }
   el.classList.remove("held");
   el.style.transform = "";
   setDrag(el, 0, 0);
