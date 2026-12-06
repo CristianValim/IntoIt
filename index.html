@@ -879,13 +879,16 @@ function trDom(root) {
   for (const a of I18N_ATTRS) { const v = root.getAttribute && root.getAttribute(a); if (v && PT_UI[v.trim()] != null) root.setAttribute(a, PT_UI[v.trim()]); }
   for (const n of root.childNodes) trDom(n);
 }
+/* items that are mutual by nature get one answer even inside a category with roles (69, mutual masturbation) */
+const SOLO = new Set([34, 45]);
+const rolesOf = (c, id) => SOLO.has(id) ? null : c.roles;
 const SLOTS = new Map();
 const CAT_SLOTS = {};
 let MAX_SLOT = 0;
 for (const c of CATS) {
   CAT_SLOTS[c.id] = [];
   for (const [id, label, desc] of c.items) {
-    const roles = c.roles || [null];
+    const roles = rolesOf(c, id) || [null];
     roles.forEach((r, ri) => {
       const slot = id * 2 + ri;
       SLOTS.set(slot, { cat:c, id, label, desc, role:r, ri });
@@ -901,9 +904,9 @@ const mySlots = cat => CAT_SLOTS[cat].filter(fits);
 const myTotal = () => [...SLOTS.keys()].filter(fits).length;
 /* my answers, minus any that no longer fit (kept in storage in case the pick changes back) */
 /* counts are in items (cards), not per-role answers: an item is done when every role that fits is answered */
-const myItemSlots = () => CATS.flatMap(c => c.items.map(([id]) => (c.roles ? [id * 2, id * 2 + 1] : [id * 2]).filter(fits))).filter(a => a.length);
+const myItemSlots = () => CATS.flatMap(c => c.items.map(([id]) => (rolesOf(c, id) ? [id * 2, id * 2 + 1] : [id * 2]).filter(fits))).filter(a => a.length);
 const itemsDone = ans => myItemSlots().filter(sl => sl.every(s => ans[s])).length;
-const itemsAny = ans => CATS.reduce((n, c) => n + c.items.filter(([id]) => ans[id * 2] || (c.roles && ans[id * 2 + 1])).length, 0);
+const itemsAny = ans => CATS.reduce((n, c) => n + c.items.filter(([id]) => ans[id * 2] || (rolesOf(c, id) && ans[id * 2 + 1])).length, 0);
 /* item position in the swipe queue (a who card and its how-much card are one item) */
 function queueItems() {
   const ids = [...new Set(S.queue.map(qId))];
@@ -923,6 +926,8 @@ try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.v === 1)
 if (!S.catsSeen) S.catsSeen = CATS.map(c => c.id).filter(id => id !== "digital");
 for (const c of CATS) if (!S.catsSeen.includes(c.id)) { S.cats.push(c.id); S.catsSeen.push(c.id); }
 S.cats = CATS.map(c => c.id).filter(id => S.cats.includes(id));
+/* a saved deck may still hold who / how cards for items that became single-answer: rebuild it */
+if ((S.queue || []).some(q => typeof q === "string" && SOLO.has(parseInt(q.slice(1), 10)))) { S.queue = []; S.pos = 0; S.hist = []; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 save();
 const answeredCount = a => Object.keys(a).length;
@@ -1089,7 +1094,7 @@ function renderIntro(stay) {
   $("#bodytxt").innerHTML = (S.body === "all" ? t("Showing every question") : S.body ? `${t("I have a")} <b>${BODY[S.body]}</b>` : "")
     + (S.iam.length ? " · " + tf("I'm a {x}", { x:`<b>${esc(iamText(S.iam))}</b>` }) : "");
   $("#chips").innerHTML = CATS.map(c =>
-    `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${esc(c.name)} <small>${c.items.filter(([id]) => (c.roles ? [id * 2, id * 2 + 1] : [id * 2]).some(fits)).length}</small></button>`).join("");
+    `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${esc(c.name)} <small>${c.items.filter(([id]) => (rolesOf(c, id) ? [id * 2, id * 2 + 1] : [id * 2]).some(fits)).length}</small></button>`).join("");
   const n = answeredCount(myAns());
   const qi = queueItems(), left = qi.total - qi.at;
   $("#resumeRow").hidden = n === 0;
@@ -1187,7 +1192,7 @@ function pickUndo() {
   $("#pickUndo").disabled = !pickHist.length;
 }
 const pickCats = () => CATS.filter(c => S.cats.includes(c.id) && mySlots(c.id).length);
-const itemSlots = (c, id) => (c.roles ? [id * 2, id * 2 + 1] : [id * 2]).filter(fits);
+const itemSlots = (c, id) => (rolesOf(c, id) ? [id * 2, id * 2 + 1] : [id * 2]).filter(fits);
 const SHORT = { 1:t("No"), 2:t("Yes"), 3:t("Love it"), 4:t("Curious") };
 const CYCLE = { 0:2, 1:2, 2:3, 3:4, 4:0 };
 function beginPick() {
@@ -1245,7 +1250,7 @@ function tagHtml(c, id, label, desc) {
     const parts = slots.map((s, k) => S.answers[s] && S.answers[s] !== 1 ? `${c.roles[k][0]} ${SHORT[S.answers[s]].toLowerCase()}` : "").filter(Boolean);
     em = parts.length ? parts.join(" · ") : vals.every(v => v === 1) ? t("Neither") : t("Pick who");
   } else {
-    const role = c.roles ? c.roles[SLOTS.get(slots[0]).ri][0] : "";
+    const role = rolesOf(c, id) ? c.roles[SLOTS.get(slots[0]).ri][0] : "";
     em = [role, vals[0] ? SHORT[vals[0]] : ""].filter(Boolean).join(" · ");
   }
   return `<button type="button" class="qtag a-${ink}${multi ? " multi" : ""}" data-item="${id}" aria-label="${esc(label)}${em ? ", " + esc(em) : ""}">${esc(label)}${em ? `<em>${esc(em)}</em>` : ""}${pickDesc && desc ? `<small>${esc(desc)}</small>` : ""}</button>`;
@@ -1375,8 +1380,8 @@ const qSlots = q => typeof q === "number" ? [q] : isWho(q) ? [qId(q) * 2, qId(q)
 function buildQueue() {
   S.queue = [];
   for (const c of CATS) if (S.cats.includes(c.id)) for (const [id] of c.items) {
-    const slots = (c.roles ? [id * 2, id * 2 + 1] : [id * 2]).filter(s => fits(s) && !S.answers[s]);
-    if (c.roles && slots.length === 2) S.queue.push("w" + id); else S.queue.push(...slots);
+    const slots = (rolesOf(c, id) ? [id * 2, id * 2 + 1] : [id * 2]).filter(s => fits(s) && !S.answers[s]);
+    if (rolesOf(c, id) && slots.length === 2) S.queue.push("w" + id); else S.queue.push(...slots);
   }
   S.pos = 0; S.hist = []; save();
 }
@@ -1633,10 +1638,10 @@ function groupByCat(ans, a) {
   for (const c of CATS) {
     const entries = [];
     for (const [id, label] of c.items) {
-      const roles = c.roles || [null];
+      const roles = rolesOf(c, id) || [null];
       const hit = roles.map((r, ri) => ans[id * 2 + ri] === a);
       if (!hit.some(Boolean)) continue;
-      const role = !c.roles ? "" : hit.every(Boolean) ? "both" : c.roles[hit.indexOf(true)][0].toLowerCase();
+      const role = !rolesOf(c, id) ? "" : hit.every(Boolean) ? "both" : c.roles[hit.indexOf(true)][0].toLowerCase();
       entries.push({ label, role });
     }
     if (entries.length) out.push({ cat:c, entries });
@@ -1675,7 +1680,7 @@ function byCategoryHtml(ans, editable) {
   return CATS.map(c => `<section class="catblock">
     <h2 class="display">${esc(c.name)}</h2>
     <div class="rows">${c.items.map(([id, label]) => {
-      const all = c.roles || [null];
+      const all = rolesOf(c, id) || [null];
       /* [role, roleIndex] pairs; on my own sheet, only the roles that fit my body */
       const roles = all.map((r, ri) => [r, ri]).filter(([r, ri]) => !editable || fits(id * 2 + ri));
       if (!roles.length) return "";
@@ -1808,11 +1813,11 @@ function renderGroup(list) {
   const groups = { both:[], yes:[], maybe:[] };
   for (const c of CATS) for (const [id, label] of c.items) {
     const per = people.map(pp => {
-      const slots = (c.roles ? [0, 1] : [0]).map(ri => ({ ri, a:pp.ans[id * 2 + ri] })).filter(x => x.a && x.a !== 1 && (!pp.me || fits(id * 2 + x.ri)));
-      return { best:slots.some(x => x.a === 3) ? 3 : slots.some(x => x.a === 2) ? 2 : slots.length ? 4 : 0, roles:slots.map(x => c.roles ? c.roles[x.ri][0].toLowerCase() : "") };
+      const slots = (rolesOf(c, id) ? [0, 1] : [0]).map(ri => ({ ri, a:pp.ans[id * 2 + ri] })).filter(x => x.a && x.a !== 1 && (!pp.me || fits(id * 2 + x.ri)));
+      return { best:slots.some(x => x.a === 3) ? 3 : slots.some(x => x.a === 2) ? 2 : slots.length ? 4 : 0, roles:slots.map(x => rolesOf(c, id) ? c.roles[x.ri][0].toLowerCase() : "") };
     });
     if (per.some(x => !x.best)) continue;
-    const how = c.roles ? people.map((pp, k) => `${pp.name}: ${per[k].roles.length === 2 ? t("both") : per[k].roles[0]}`).join(" · ") : "";
+    const how = rolesOf(c, id) ? people.map((pp, k) => `${pp.name}: ${per[k].roles.length === 2 ? t("both") : per[k].roles[0]}`).join(" · ") : "";
     const entry = { label, how };
     if (per.every(x => x.best === 3)) groups.both.push(entry);
     else if (per.every(x => x.best !== 4)) groups.yes.push(entry);
@@ -1896,10 +1901,10 @@ function renderCompare(theirs, name, iam, pron) {
   const who = name || tf("Them");
   const groups = { both:[], yes:[], maybe:[] };
   for (const c of CATS) for (const [id, label] of c.items) {
-    const roles = c.roles || [null];
+    const roles = rolesOf(c, id) || [null];
     roles.forEach((r, ri) => {
       const mineS = id * 2 + ri;
-      const theirS = c.roles && c.pair === "swap" ? id * 2 + (1 - ri) : mineS;
+      const theirS = rolesOf(c, id) && c.pair === "swap" ? id * 2 + (1 - ri) : mineS;
       const m = fits(mineS) ? S.answers[mineS] : 0, t = theirs[theirS];
       if (!m || !t || m === 1 || t === 1) return;
       const how = r ? (c.pair === "swap" ? tf("You: {a} · {who}: {b}", { a:r[0].toLowerCase(), who, b:roles[1 - ri][0].toLowerCase() }) : tf("Both: {r}", { r:r[0].toLowerCase() })) : "";
@@ -1961,7 +1966,7 @@ async function shareImage(ans, name) {
     for (const g of col.groups) {
       ops.push({ t:"cat", y, text:g.cat.name.toUpperCase() }); y += 34;
       /* items grouped by role inside the category: the role is said once, as a run-in label, not after every item */
-      const order = g.cat.roles ? [g.cat.roles[0][0].toLowerCase(), g.cat.roles[1][0].toLowerCase(), "both"] : [""];
+      const order = g.cat.roles ? [g.cat.roles[0][0].toLowerCase(), g.cat.roles[1][0].toLowerCase(), "both", ""] : [""];
       let lineY = y;
       order.forEach(role => {
         const es = g.entries.filter(e => e.role === role); if (!es.length) return;
