@@ -399,7 +399,7 @@ footer.fine .link{padding:0;min-height:36px}
 .card .role{position:relative;margin-top:16px;align-self:flex-start;display:flex;flex-direction:column;gap:2px}
 .card .role b{font-family:var(--display);font-weight:400;font-size:15px;text-transform:uppercase;letter-spacing:.05em;background:var(--blue);color:var(--sheet);padding:5px 10px}
 .card .role span{font-size:15px;font-weight:500;color:var(--ink-2);padding-left:2px}
-.card .name{position:relative;margin-top:auto;font-size:56px;hyphens:manual}
+.card .name{position:relative;margin-top:auto;font-size:56px;hyphens:manual;text-wrap:balance}
 .card .name::after{transform:translate(3px,2.5px)}
 .card .desc{position:relative;margin-top:12px;font-size:17px;font-weight:500;line-height:1.4;max-width:34ch;color:var(--ink);}
 .card .desc span{background:var(--desc-bg);padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -507,6 +507,13 @@ details.group:not([open]){padding-bottom:6px}
 @media (min-width:700px){
   .screen{padding-top:32px}
   #deck{max-width:520px}
+}
+/* wide screens: title on the left, the guide and the actions on the right, so Start shows without scrolling */
+@media (min-width:960px){
+  #intro{max-width:1040px;display:grid;grid-template-columns:1fr minmax(0,480px);column-gap:64px;row-gap:24px;align-content:start;padding-top:56px}
+  #intro > *{grid-column:2}
+  #intro > .mast{grid-column:1;grid-row:1 / span 6;align-self:start;position:sticky;top:56px}
+  .mast h1{font-size:clamp(112px,11vw,150px)}
 }
 @media (max-height:680px){
   .card .name{font-size:44px}
@@ -1468,7 +1475,7 @@ $("#whook").onclick = () => $("#whodlg").close();
 $("#whodlg").addEventListener("close", () => { S.seenWho = true; save(); });
 function fitName(el) {
   const n = el.querySelector(".name"); if (!n) return;
-  let size = Math.min(66, Math.max(38, el.clientWidth / 5));
+  let size = Math.min(58, Math.max(38, el.clientWidth / 5));
   n.style.overflowWrap = "normal";
   n.style.fontSize = size + "px";
   const probe = () => n.scrollWidth > n.clientWidth + 5;
