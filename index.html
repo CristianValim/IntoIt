@@ -229,7 +229,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .qtag em{display:block;font-style:normal;font-family:var(--display);font-size:10px;letter-spacing:.05em;text-transform:uppercase;margin-top:3px}
 .qtag small{display:block;font-weight:500;font-size:13px;margin-top:3px;opacity:.85}
 .qtag.a-0 em{color:var(--blue-txt)}
-.qtag.multi.a-0 em::after{content:" +"}
+
 .qtag.a-1{color:var(--ink-2)}
 .qtag.pop{animation:pop .22s var(--ease)}
 @keyframes pop{50%{transform:scale(1.08)}}
@@ -321,6 +321,10 @@ html.langin body,html.langout body{opacity:0}
 .chip[aria-pressed=false]{background:var(--paper);border-style:dashed}
 /* 8. Quick pick tag notes: readable size, sentence case */
 .qtag em{font-family:var(--body);font-weight:600;font-size:12px;letter-spacing:0;text-transform:none}
+/* hidden copies of every possible status share one cell with the real one, so the tag is as wide as its widest state from the start */
+.qtag em{display:grid;white-space:nowrap}
+.qtag em > *{grid-area:1/1;font-style:normal;font-weight:inherit}
+.qtag em > i{visibility:hidden}
 /* 10. hover tint only where there is a real hover (no sticky tint after a tap) */
 @media (hover:none){.bodypick button:hover{background:var(--paper)}.bodypick button[aria-pressed=true]:hover,.bodypick button.picked:hover{background:var(--pink-t)}}
 .bodydlg #bodyclose{display:block;margin:6px auto 0}
@@ -656,7 +660,6 @@ details.group:not([open]){padding-bottom:6px}
     <p class="caps">Quick pick</p>
     <h1 class="display" id="pickTitle"></h1>
     <p id="pickHow"></p>
-    <button class="link" id="pickDesc" type="button" aria-pressed="false">Show descriptions</button>
   </header>
   <div class="qtags" id="qtags"></div>
   <div class="picknav">
@@ -1269,7 +1272,7 @@ $("#quick").onclick = () => {
    One category per screen. Single items cycle on tap: nothing > Yes > Love it > Curious > nothing.
    Two-role items open a small card with a row per role. Untouched items stay unanswered.
    ============================================================ */
-let pickI = 0, pickDesc = false;
+let pickI = 0, pickDesc = true;  /* descriptions always show in Quick pick */
 /* undo for Quick pick: each step remembers the slots it changed, their old values and the category it was on */
 let pickHist = [];
 function pickChange(slots, set) {
@@ -1336,6 +1339,7 @@ function blanksToNo(cats) {
 }
 /* answers changed outside the swipe deck: rebuild its queue next time it starts */
 const dirtyDeck = () => { S.queue = []; S.pos = 0; S.hist = []; };
+const SYM = { 2:"✓", 3:"♥", 4:"?", 1:"✕" };
 function tagHtml(c, id, label, desc) {
   const slots = itemSlots(c, id); if (!slots.length) return "";
   const vals = slots.map(s => S.answers[s] || 0);
@@ -1343,13 +1347,16 @@ function tagHtml(c, id, label, desc) {
   const ink = vals.includes(3) ? 3 : vals.includes(2) ? 2 : vals.includes(4) ? 4 : vals.every(v => v === 1) ? 1 : 0;
   let em = "";
   if (multi) {
-    const parts = slots.map(s => S.answers[s] && S.answers[s] !== 1 ? `${sideTag(c, SLOTS.get(s).ri)}: ${SHORT[S.answers[s]]}` : "").filter(Boolean);
-    em = parts.length ? parts.join(" · ") : vals.every(v => v === 1) ? t("Neither") : t("Pick who");
+    const parts = slots.map(s => S.answers[s] && S.answers[s] !== 1 ? `${sideTag(c, SLOTS.get(s).ri)} ${SYM[S.answers[s]]}` : "").filter(Boolean);
+    em = parts.length ? parts.join(" · ") : vals.every(v => v === 1) ? t("Neither") : t("Pick who") + " +";
   } else {
     const d = SLOTS.get(slots[0]);
     em = [rolesOf(c, id) ? sideTag(c, d.ri) : "", vals[0] ? SHORT[vals[0]] : ""].filter(Boolean).join(" · ");
   }
-  return `<button type="button" class="qtag a-${ink}${multi ? " multi" : ""}" data-item="${id}" aria-label="${esc(label)}${em ? ", " + esc(em) : ""}">${esc(label)}${em ? `<em>${esc(em)}</em>` : ""}${pickDesc && desc ? `<small>${esc(desc)}</small>` : ""}</button>`;
+  const sizes = multi
+    ? [t("Pick who") + " +", t("Neither"), slots.map(s => `${sideTag(c, SLOTS.get(s).ri)} ${SYM[3]}`).join(" · ")]
+    : [SHORT[2], SHORT[3], SHORT[4], SHORT[1]].map(x => rolesOf(c, id) ? `${sideTag(c, SLOTS.get(slots[0]).ri)} · ${x}` : x);
+  return `<button type="button" class="qtag a-${ink}${multi ? " multi" : ""}" data-item="${id}" aria-label="${esc(label)}${em ? ", " + esc(em) : ""}">${esc(label)}<em>${sizes.map(x => `<i aria-hidden="true">${esc(x)}</i>`).join("")}<b>${esc(em)}</b></em>${pickDesc && desc ? `<small>${esc(desc)}</small>` : ""}</button>`;
 }
 function renderPick() {
   const cats = pickCats();
@@ -1363,8 +1370,6 @@ function renderPick() {
   $("#pickHow").textContent = c.items.some(([id]) => itemSlots(c, id).length > 1)
     ? tf("Tap what you're into. Tap again for Love it, then Curious, then clear. Tags marked + ask who first. Blanks count as No.")
     : tf("Tap what you're into. Tap again for Love it, then Curious, then clear. Blanks count as No.");
-  $("#pickDesc").textContent = pickDesc ? "Hide descriptions" : "Show descriptions";
-  $("#pickDesc").setAttribute("aria-pressed", pickDesc);
   $("#qtags").innerHTML = c.items.map(([id, label, desc]) => tagHtml(c, id, label, desc)).join("");
   $("#pickPrev").disabled = pickI === 0;
   $("#pickNext").textContent = pickI < cats.length - 1 ? tf("Next: {cat}", { cat:cats[pickI + 1].name }) : t("Done · see my sheet");
@@ -1401,7 +1406,6 @@ document.addEventListener("keydown", e => {
   if ($("#pick").hidden || document.querySelector("dialog[open]") || !$("#cover").hidden || e.target.matches("input")) return;
   if (e.key === "Backspace" || e.key.toLowerCase() === "z") { e.preventDefault(); pickUndo(); }
 });
-$("#pickDesc").onclick = () => { pickDesc = !pickDesc; renderPick(); };
 $("#pickPrev").onclick = () => { if (pickI > 0) { pickI--; renderPick(); scrollTo(0, 0); slidePick(-1); } };
 $("#pickNext").onclick = () => {
   const cats = pickCats();
