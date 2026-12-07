@@ -11,6 +11,15 @@ A swipe-card wishlist for what you're into, and what you're not.
 
 Open `index.html` in a browser, or serve the folder (`npx serve` or any static server).
 
+Files (no build step; plain scripts, loaded in this order):
+
+- `index.html`: markup only
+- `styles.css`: all styles
+- `js/data.js`: content and rules: `CATS`, `NEEDS`, `IAM`, `ANS`, `SOLO`, `SPLIT`, `SIDE`
+- `js/i18n.js`: language pick, Portuguese dictionary (`PT_UI`, `PT_TF`) and per-id content translations
+- `js/share.js`: share-link encoding (`FROZEN`, `encodeShort`, `decode`, `shareUrl`)
+- `js/app.js`: everything else (state, start page, swipe deck, Quick pick, sheet, compare, image, boot)
+
 ## Publish on GitHub Pages
 
 1. Push this folder to a GitHub repository.
@@ -19,8 +28,8 @@ Open `index.html` in a browser, or serve the folder (`npx serve` or any static s
 
 ## Editing the list
 
-Items live in the `CATS` array in `index.html`. Each item has a permanent numeric id used by share links: never renumber or reuse ids; give new items the next free id (currently 159). Retired ids, never to be reused: 6, 11, 18–22, 39, 49, 54, 59, 61, 62, 64, 70, 88, 90, 96, 97, 99, 104, 107–112, 122, 128, 132, 134, 145.
+Items live in the `CATS` array in `js/data.js`. Each item has a permanent numeric id used by share links: never renumber or reuse ids; give new items the next free id (currently 159). Retired ids, never to be reused: 6, 11, 18–22, 39, 49, 54, 59, 61, 62, 64, 70, 88, 90, 96, 97, 99, 104, 107–112, 122, 128, 132, 134, 145.
 
 ## Feedback relay
 
-The "Give feedback" box posts only the typed text to a Google Apps Script web app, which forwards it to Telegram. Setup steps are at the top of `tools/feedback/Code.gs`. Paste the web app's `/exec` URL into `FEEDBACK_URL` in `index.html`; while it's empty the button stays hidden.
+The "Give feedback" box posts only the typed text to a Google Apps Script web app, which forwards it to Telegram. Setup steps are at the top of `tools/feedback/Code.gs`. Paste the web app's `/exec` URL into `FEEDBACK_URL` in `js/app.js`; while it's empty the button stays hidden.
