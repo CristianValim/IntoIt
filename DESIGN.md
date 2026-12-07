@@ -292,7 +292,7 @@ The deck's fallback controls, one per answer, in answer order No, Curious, Love 
 - **Internal Padding:** 16px 18px 20px.
 - **Anatomy:** a header strip (category name in blue caps left, page count right, 2px blue underline); a role badge (solid blue caps block) with a soft-ink role description; the item name overprinted at the bottom; an optional description on a translucent sheet backing.
 - **Drag:** as the card is dragged, a multiplied tint of the answer ink rises over the page, the matching edge hint lights while the others fade to 25%, and a rotated stamp (5px border in the answer's ink, dashed for "Curious") prints the answer word, settling from 1.15 to 1.0 scale.
-- **Release:** stamped, then flies off in the swipe direction with a rotation (300ms swipe, 420ms button, accelerating curve). New cards drop in from 40px above with a -3° tilt. Reduced motion replaces the fly-off with a fade.
+- **Release:** stamped, then flies off in the swipe direction with a rotation (300ms swipe, 420ms button, accelerating curve). New cards drop in from 40px above with a -3° tilt. Reduced motion replaces the fly-off with a fade. Undo brings the card back from the side it left, still stamped (420ms, house ease), the stamp lifting off as it lands; a skipped card drops in like a new one. Under reduced motion it only fades in.
 
 ### Inputs / Fields
 - **Style:** sheet ground, 3px blue frame, square, 52px tall, 17px text, pink-deep caret.

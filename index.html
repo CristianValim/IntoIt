@@ -395,6 +395,16 @@ footer.fine .link{padding:0;min-height:36px}
 .card[data-depth="0"]{cursor:grab}
 .card.held{transition:none;cursor:grabbing}
 .card.enter{animation:enter .42s var(--ease)}
+/* the page going back under the pile keeps its print until the returning one covers it */
+.card[data-depth="1"] > *{transition:visibility 0s .2s}
+/* undo: pages going down keep their ink until the returning one is over them */
+.unfiling .card[data-depth="1"],.unfiling .card[data-depth="2"]{transition:transform .38s var(--ease),background-color 0s .2s}
+/* drag tint and stamp fade instead of snapping when a drag is let go */
+.card:not(.held) .tint{transition:opacity .16s ease-out}
+.card:not(.held) .stamp{transition:transform .2s var(--ease),opacity .12s ease-out}
+/* screens come in from half visible; nothing moves and nothing waits */
+.screen:not([hidden]){animation:screenin .18s ease-out}
+@keyframes screenin{from{opacity:.4}}
 @keyframes enter{from{transform:translateY(-40px) rotate(-3deg);opacity:0}}
 .card{background-image:var(--grain)}
 .card::before{content:"";position:absolute;inset:0;background:var(--tone) 0 0/8px 100% repeat-x;pointer-events:none}
@@ -528,6 +538,9 @@ details.group:not([open]){padding-bottom:6px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   .card .name{transition-property:none!important}  /* fitName measures sizes on the spot */
+  .card[data-depth="1"] > .name{transition-property:visibility!important}  /* no blank page while the returning one fades in */
+  .unfiling .card[data-depth="1"],.unfiling .card[data-depth="2"]{transition:transform 0s .2s,background-color 0s .2s!important}  /* the pile holds still under the fade */
+  .card{transition:opacity .2s linear!important}  /* an answered card fades instead of flying */
 }
 </style>
 </head>
@@ -1241,7 +1254,9 @@ function pickUndo() {
   const step = pickHist.pop(); if (!step) return;
   for (const [s, v] of step.old) { if (v) S.answers[s] = v; else delete S.answers[s]; }
   dirtyDeck(); save();
+  const moved = Math.sign(step.at - pickI);
   pickI = step.at; renderPick();
+  if (moved) slidePick(moved);
   $("#pickUndo").disabled = !pickHist.length;
 }
 const pickCats = () => CATS.filter(c => S.cats.includes(c.id) && mySlots(c.id).length);
@@ -1326,6 +1341,10 @@ function renderPick() {
   $("#pickNext").textContent = pickI < cats.length - 1 ? tf("Next: {cat}", { cat:cats[pickI + 1].name }) : t("Done · see my sheet");
   $("#pickRest").hidden = pickI >= cats.length - 1;
 }
+/* the next category comes in from the right, the previous one from the left */
+function slidePick(dir) {
+  for (const sel of ["#pickTitle", "#qtags"]) $(sel).animate([{ opacity:.2, transform:reduce ? "none" : `translateX(${dir * 16}px)` }, { opacity:1, transform:"none" }], { duration:260, easing:"cubic-bezier(.16,1,.3,1)" });
+}
 $("#qtags").addEventListener("click", e => {
   const b = e.target.closest(".qtag"); if (!b) return;
   const c = pickCats()[pickI], id = +b.dataset.item, slots = itemSlots(c, id);
@@ -1345,11 +1364,11 @@ document.addEventListener("keydown", e => {
   if (e.key === "Backspace" || e.key.toLowerCase() === "z") { e.preventDefault(); pickUndo(); }
 });
 $("#pickDesc").onclick = () => { pickDesc = !pickDesc; renderPick(); };
-$("#pickPrev").onclick = () => { if (pickI > 0) { pickI--; renderPick(); scrollTo(0, 0); } };
+$("#pickPrev").onclick = () => { if (pickI > 0) { pickI--; renderPick(); scrollTo(0, 0); slidePick(-1); } };
 $("#pickNext").onclick = () => {
   const cats = pickCats();
   pickChange(mySlots(cats[pickI].id), () => blanksToNo([cats[pickI]]));
-  if (pickI < cats.length - 1) { pickI++; renderPick(); scrollTo(0, 0); shineBar($("#pickbar")); }
+  if (pickI < cats.length - 1) { pickI++; renderPick(); scrollTo(0, 0); slidePick(1); shineBar($("#pickbar")); }
   else { pickI = 0; renderResults(); feedbackAfterFirstRun(); }
 };
 $("#pickRest").onclick = () => {
@@ -1444,6 +1463,25 @@ function buildQueue() {
 const pile = $("#pile"), stage = $("#stage");
 const cards = new Map();
 let busy = false;
+let unfileT;
+/* which way each answered card left, so undo can bring it back from there */
+const flown = new Map();
+const EASE_OUT = "cubic-bezier(.16,1,.3,1)";
+/* where a card goes for each answer: [x, y, tilt] */
+const offPage = a => ({ 2:[innerWidth * 1.2, 40, 22], 1:[-innerWidth * 1.2, 40, -22], 3:[0, -innerHeight * 1.1, -6], 4:[0, innerHeight * 1.1, 6] })[a];
+/* undo: the page comes back from the side it was filed to, its stamp lifting off as it lands */
+function flyBack(el, q, a) {
+  if (reduce) { el.animate([{ opacity:0 }, { opacity:1 }], { duration:200, easing:"linear" }); return; }
+  const [x, y, tilt] = offPage(a);
+  el.animate([{ transform:`translate(${x * .85}px,${y * .85}px) rotate(${tilt}deg)` }, { transform:"none" }], { duration:420, easing:EASE_OUT });
+  const stamp = el.querySelector(".stamp"), word = isWho(q) ? dirWords(q)[a] : ANS[a].stamp;
+  stamp.className = "stamp " + (isWho(q) && a > 2 ? "s-w" : "s-" + a) + (word.length > 7 ? " small" : "");
+  stamp.textContent = word;
+  stamp.style.transform = "translate(-50%,-50%) rotate(-12deg)";
+  stamp.animate([{ opacity:1 }, { opacity:1, offset:.55 }, { opacity:0 }], { duration:620, easing:"ease-out" });
+}
+/* a new touch or key takes over at once from a card still on its way back */
+const settle = el => el.getAnimations({ subtree:true }).forEach(x => x.finish());
 
 function startDeck() { cards.forEach(el => el.remove()); cards.clear(); show("deck"); renderDeck(true); }
 
@@ -1574,10 +1612,12 @@ function answer(a, viaButton) {
   if (busy) return;
   const el = topCard(); if (!el) return;
   busy = true;
+  settle(el);
+  pile.classList.remove("unfiling");
   const q = S.queue[S.pos];
+  flown.set(q, a);
   setDrag(el, a, 1);
-  const w = innerWidth, h = innerHeight;
-  const to = { 2:[w * 1.2, 40, 22], 1:[-w * 1.2, 40, -22], 3:[0, -h * 1.1, -6], 4:[0, h * 1.1, 6] }[a];
+  const to = offPage(a);
   el.classList.remove("held");
   if (reduce) { el.style.opacity = 0; }
   else {
@@ -1612,6 +1652,9 @@ function skip(n) {
 function undo() {
   if (busy || !S.hist.length) return;
   const p = S.hist.pop();
+  /* read the direction before the answer is erased; skipped cards have none */
+  const back = S.queue[p], from = flown.get(back) || (isWho(back) ? 0 : S.answers[qSlots(back)[0]]);
+  flown.delete(back);
   const whoIds = new Set();
   for (let i = p; i < S.pos; i++) { for (const s of qSlots(S.queue[i])) delete S.answers[s]; if (isWho(S.queue[i])) whoIds.add(qId(S.queue[i])); }
   /* a who card being undone takes its follow-up how-much card with it */
@@ -1619,14 +1662,20 @@ function undo() {
   S.pos = p; save();
   const s = S.queue[p];
   const el = cards.get(s); if (el) { el.remove(); cards.delete(s); }
+  /* the sheet dropping off the bottom stays until the pile above has moved into its place */
+  const want = S.queue.slice(p, p + 3);
+  for (const [k, c] of cards) if (!want.includes(k)) { cards.delete(k); c.style.zIndex = 7; setTimeout(() => c.remove(), 380); }
+  pile.classList.add("unfiling");
+  clearTimeout(unfileT); unfileT = setTimeout(() => pile.classList.remove("unfiling"), 420);
   renderDeck();
-  const t = cards.get(s); if (t) t.classList.add("enter");
+  const t = cards.get(s); if (t) { if (from) flyBack(t, s, from); else t.classList.add("enter"); }
 }
 
 let drag = null;
 pile.addEventListener("pointerdown", e => {
   const el = e.target.closest('.card[data-depth="0"]');
   if (!el || busy) return;
+  settle(el);
   el.setPointerCapture(e.pointerId);
   el.classList.add("held");
   drag = { el, x:e.clientX, y:e.clientY, t:performance.now(), dx:0, dy:0 };
@@ -1811,7 +1860,11 @@ function renderResults() {
   if ($("#iamNo")) $("#iamNo").onclick = () => { S.iamNudged = true; save(); renderResults(); };
   if ($("#cmpPaste")) $("#cmpPaste").onclick = () => askSheet(x => renderCompare(x.ans, x.name, x.iam, x.pron));
   if ($("#copyLink")) $("#copyLink").onclick = copyLink;
-  r.querySelectorAll(".seg button").forEach(b => b.onclick = () => { view = b.dataset.v; renderResults(); });
+  r.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+    if (view === b.dataset.v) return;
+    view = b.dataset.v; renderResults();
+    $("#rbody").animate([{ opacity:.3 }, { opacity:1 }], { duration:200, easing:"ease-out" });
+  });
   r.onclick = e => {
     const set = e.target.closest("[data-set]");
     if (set) {
@@ -1822,7 +1875,10 @@ function renderResults() {
       save(); const y = scrollY; renderResults(); scrollTo(0, y); return;
     }
     const row = e.target.closest("button[data-row]");
-    if (row) { openRow = openRow === row.dataset.row ? null : row.dataset.row; const y = scrollY; renderResults(); scrollTo(0, y); }
+    if (row) { openRow = openRow === row.dataset.row ? null : row.dataset.row; const y = scrollY; renderResults(); scrollTo(0, y);
+      const ed = r.querySelector(".editor");
+      if (ed) ed.animate([{ opacity:0, transform:reduce ? "none" : "translateY(-6px)" }, { opacity:1, transform:"none" }], { duration:200, easing:"cubic-bezier(.16,1,.3,1)" });
+    }
   };
 }
 
