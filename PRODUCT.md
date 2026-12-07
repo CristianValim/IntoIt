@@ -74,3 +74,5 @@ The category and item list supplied by the user. No testimonials, stats or claim
 4. Comparison shows overlap, not rejection.
 
 - Two-sided items are asked as two separate cards, one per side, each phrased from the person's point of view (SPLIT in index.html holds the en and pt sentences). Answers keep the same slots as before, so old links and saved sheets still work.
+
+- Body card (I have a): drawings only, no words; everywhere else the site says penis / vulva (pênis / vulva). Internal keys stay "pole" / "hole" (S.body, NEEDS, link param).
