@@ -18,7 +18,15 @@ Files (no build step; plain scripts, loaded in this order):
 - `js/data.js`: content and rules: `CATS`, `NEEDS`, `IAM`, `ANS`, `SOLO`, `SPLIT`, `SIDE`
 - `js/i18n.js`: language pick, Portuguese dictionary (`PT_UI`, `PT_TF`) and per-id content translations
 - `js/share.js`: share-link encoding (`FROZEN`, `encodeShort`, `decode`, `shareUrl`)
-- `js/app.js`: everything else (state, start page, swipe deck, Quick pick, sheet, compare, image, boot)
+- `js/state.js`: answer slots and the saved state (localStorage)
+- `js/helpers.js`: shared helpers (DOM shortcuts, dialogs, discreet cover, 18+ gate, EN/PT switch, toasts)
+- `js/feedback.js`: the feedback box (`FEEDBACK_URL`)
+- `js/intro.js`: start page
+- `js/quickpick.js`: Quick pick
+- `js/deck.js`: swipe deck
+- `js/sheet.js`: sheet, shared sheet and compare
+- `js/image.js`: share image (canvas)
+- `js/app.js`: boot only; loaded last
 
 ## Publish on GitHub Pages
 
@@ -32,4 +40,4 @@ Items live in the `CATS` array in `js/data.js`. Each item has a permanent numeri
 
 ## Feedback relay
 
-The "Give feedback" box posts only the typed text to a Google Apps Script web app, which forwards it to Telegram. Setup steps are at the top of `tools/feedback/Code.gs`. Paste the web app's `/exec` URL into `FEEDBACK_URL` in `js/app.js`; while it's empty the button stays hidden.
+The "Give feedback" box posts only the typed text to a Google Apps Script web app, which forwards it to Telegram. Setup steps are at the top of `tools/feedback/Code.gs`. Paste the web app's `/exec` URL into `FEEDBACK_URL` in `js/feedback.js`; while it's empty the button stays hidden.

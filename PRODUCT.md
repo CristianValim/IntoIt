@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Static HTML/CSS/JS (`index.html`, `styles.css`, `js/data.js`, `js/i18n.js`, `js/share.js`, `js/app.js`), no build step, no backend. Deployed on GitHub Pages.
+Static HTML/CSS/JS (`index.html`, `styles.css`, `js/data.js`, `js/i18n.js`, `js/share.js` and one file per screen in `js/`), no build step, no backend. Deployed on GitHub Pages.
 
 ## Users
 
@@ -42,7 +42,7 @@ Preference sheets are usually a dense grid of radio rows. This product uses one 
 - Quick pick has its own undo (button, Z or Backspace), including undoing a Next that filled blanks with No.
 - Optional pronouns next to the name (free text, 24 chars): shown on the sheet, the share image, the link (`p=`) and the compare.
 - Copy never assumes a single partner ("your partners, or anyone you play with"); unnamed people are "Someone" / "Them".
-- Feedback: a "Give feedback" link (start page and sheet) opens a text box. Pressing Send posts only the typed text and the UI language to a Google Apps Script web app that forwards it to the owner's Telegram (tools/feedback/Code.gs). This is the one network call the site makes on its own, and only on Send. Hidden while FEEDBACK_URL in js/app.js is empty. One message a minute per device; the script caps 20 an hour.
+- Feedback: a "Give feedback" link (start page and sheet) opens a text box. Pressing Send posts only the typed text and the UI language to a Google Apps Script web app that forwards it to the owner's Telegram (tools/feedback/Code.gs). This is the one network call the site makes on its own, and only on Send. Hidden while FEEDBACK_URL in js/feedback.js is empty. One message a minute per device; the script caps 20 an hour.
 - Compare: two people (open a shared link, or paste one from your own sheet) or a group (add more links from the compare screen). The group view shows items everyone is into, with each person's roles; people can be removed. Group members live only in memory for that visit.
 - "Who fits": I'm a… labels that pair up (Dom + Sub, Switch + Dom/Sub/Switch, Top + Bottom, Vers + Top/Bottom/Vers, Side + Side) are shown in the compare and, pair by pair, in the group view.
 - Restore: a shared sheet can be made your own on this device ("This is my sheet: restore it"), for when a browser lost its data.
