@@ -537,7 +537,8 @@ details.group:not([open]){padding-bottom:6px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-  .card .name{transition-property:none!important}  /* fitName measures sizes on the spot */
+  .card .name{transition-property:none!important}
+  .measuring{transition:none!important}  /* fitName measures sizes on the spot */
   .card[data-depth="1"] > .name{transition-property:visibility!important}  /* no blank page while the returning one fades in */
   .unfiling .card[data-depth="1"],.unfiling .card[data-depth="2"]{transition:transform 0s .2s,background-color 0s .2s!important}  /* the pile holds still under the fade */
   .card{transition:opacity .2s linear!important}  /* an answered card fades instead of flying */
@@ -1358,6 +1359,7 @@ function renderPick() {
   $("#pickbar").style.width = ((pickI + 1) / cats.length * 100).toFixed(1) + "%";
   $("#pickbar").classList.toggle("wet", pickI + 1 < cats.length);
   $("#pickTitle").className = "display ov"; $("#pickTitle").dataset.t = c.name; $("#pickTitle").textContent = c.name;
+  fitWide($("#pickTitle"));
   $("#pickHow").textContent = c.items.some(([id]) => itemSlots(c, id).length > 1)
     ? tf("Tap what you're into. Tap again for Love it, then Curious, then clear. Tags marked + ask who first. Blanks count as No.")
     : tf("Tap what you're into. Tap again for Love it, then Curious, then clear. Blanks count as No.");
@@ -1369,6 +1371,15 @@ function renderPick() {
   $("#pickRest").hidden = pickI >= cats.length - 1;
 }
 /* the next category comes in from the right, the previous one from the left */
+/* shrink a big heading until its longest word fits the width (e.g. CONFIGURATIONS on a phone) */
+function fitWide(el) {
+  el.classList.add("measuring"); el.style.fontSize = "";
+  const r = document.createRange(), box = el.getBoundingClientRect();
+  const over = () => { r.selectNodeContents(el); return [...r.getClientRects()].some(x => x.right > box.right + 1); };
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (size > 24 && over()) { size -= 2; el.style.fontSize = size + "px"; }
+  el.classList.remove("measuring");
+}
 function slidePick(dir) {
   for (const sel of ["#pickTitle", "#qtags"]) $(sel).animate([{ opacity:.2, transform:reduce ? "none" : `translateX(${dir * 16}px)` }, { opacity:1, transform:"none" }], { duration:260, easing:"cubic-bezier(.16,1,.3,1)" });
 }
