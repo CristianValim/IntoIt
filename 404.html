@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4efe6">
+<meta name="color-scheme" content="light dark">
+<script>
+/* same light/dark pick as the main page, before paint */
+(function(){var t=null;try{t=localStorage.getItem("intoit-theme")}catch(e){}
+if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+document.documentElement.dataset.theme=t})();
+</script>
+<title>Page not found — Into It?</title>
+<!-- GitHub Pages serves this file at any missing address, so every path is absolute -->
+<link rel="icon" href="/IntoIt/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/IntoIt/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/IntoIt/assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/IntoIt/styles.css">
+<style>
+.nf{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.nf .code{font-size:clamp(120px,42vw,220px);line-height:.85}
+.nf .code .ov::after{transform:translate(5px,4px)}
+.nf h1{font-size:clamp(30px,9vw,44px)}
+.nf p{font-size:18px;max-width:32ch;color:var(--ink)}
+.nf .dots{position:fixed;right:0;top:0;width:60%;height:260px;background:var(--dots);background-size:9px 9px;-webkit-mask:linear-gradient(200deg,#000 10%,transparent 75%);mask:linear-gradient(200deg,#000 10%,transparent 75%);z-index:-1}
+.nf .btn{align-self:flex-start;text-decoration:none}
+</style>
+</head>
+<body>
+<main class="screen nf">
+  <div class="dots" aria-hidden="true"></div>
+  <p class="caps" style="color:var(--blue-txt)">Into it?</p>
+  <div class="display code" aria-hidden="true"><span class="ov" data-t="404">404</span></div>
+  <h1 class="display mis" id="t">Nothing to swipe here</h1>
+  <p id="d">This page doesn't exist, or the link got cut short. If someone sent you their sheet, ask them for the full link.</p>
+  <a class="btn primary" id="go" href="/IntoIt/">Go to Into It?</a>
+</main>
+<script>
+/* Portuguese when the main page would pick it: saved choice, else the device language */
+(function(){var l=null;try{l=localStorage.getItem("intoit-lang")}catch(e){}
+if(l!=="en"&&l!=="pt")l=/^pt/i.test(navigator.language||"")?"pt":"en";
+if(l!=="pt")return;
+document.documentElement.lang="pt-BR";
+document.title="Página não encontrada — Into It?";
+document.getElementById("t").textContent="Nada pra deslizar aqui";
+document.getElementById("d").textContent="Essa página não existe, ou o link veio cortado. Se alguém te mandou a ficha, pede o link completo.";
+var g=document.getElementById("go");g.textContent="Ir para o Into It?";g.href="/IntoIt/?lang=pt";})();
+</script>
+</body>
+</html>
