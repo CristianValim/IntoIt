@@ -4,11 +4,15 @@
    HELPERS
    ============================================================ */
 const $ = s => document.querySelector(s);
+/* v2 theme (served from /v2/): dark only, editorial; set on <html data-v="2"> before any script runs */
+const V2 = document.documentElement.dataset.v === "2";
+/* the name in the top bars: riso overprint in v1, serif with a crimson "?" in v2 */
+const WORD = V2 ? 'Into it<span class="q">?</span>' : '<span class="ov" data-t="INTO IT?">INTO IT?</span>';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const ov = html => `<span class="ov" data-t="${html}">${html}</span>`;
 const nb = t => t.replace(/ \/ /g, " / ").replace(/(^|\s)([\p{L}&]{1,2}) (?=\S)/gu, "$1$2\u00a0");  /* short words ride with the next one: no lone "E" on a line */
-/* halftone tone: one dot column whose radius grows down the page, repeated across the card */
-(() => {
+/* halftone tone: one dot column whose radius grows down the page, repeated across the card (v1 only) */
+if (!V2) (() => {
   let c = "";
   /* dots swell toward the middle of the page and thin out again at the bottom, where the title and description sit */
   for (let i = 0; i < 64; i++) { const x = i / 63, f = x < .42 ? Math.pow(x / .42, 1.3) : Math.max(.04, 1 - (x - .42) / .3);
@@ -19,8 +23,9 @@ const nb = t => t.replace(/ \/ /g, " / ").replace(/(^|\s)([\p{L}&]{1,2}) (?=\S)
 /* theme toggle: one tap flips light/dark and remembers it on this device */
 const themeBtn = () => `<button class="iconbtn themebtn" type="button" aria-label="Switch to ${document.documentElement.dataset.theme === "dark" ? "light" : "dark"} mode"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button><button class="iconbtn langbtn" type="button" aria-label="Language">${LANG.toUpperCase()}</button>`;
 function setTheme(t, keep) {
+  if (V2) t = "dark";  /* v2 has no light mode */
   document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#16141f" : "#f4efe6";
+  document.querySelector('meta[name="theme-color"]').content = V2 ? "#0e0b0c" : t === "dark" ? "#16141f" : "#f4efe6";
   document.querySelectorAll(".themebtn").forEach(b => b.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode"));
   if (keep) try { localStorage.setItem("intoit-theme", t); } catch (e) {}
 }

@@ -337,3 +337,15 @@ The look is unchanged; the product grew. Keep these in the same two-ink system:
 - **Start page**: the actions come first; name, pronouns and categories fold into one "Name, pronouns & categories" panel. Category chips say their state with ✓ / + (unselected chips are dashed on paper).
 - **Dark mode**: the same inks printed on near-black stock; text-only shades (--blue-txt, --pink-txt) keep small text at AA in light mode.
 - **Motion**: title prints on load (plates slide into register), dot confetti on Love it, ink progress bar with a shine per finished category; all skipped with reduced motion.
+
+## v2 look (in test at /v2/, December 2026)
+
+Direction: intimate and editorial, less cute, more sexy. Served at `/IntoIt/v2/` from the same scripts; the classic look stays at `/IntoIt/`.
+
+- **Stock**: dark only (no light mode). Near-black `#0e0b0c`, cards `#171213`, cream text `#efe6dc`, muted `#b5a89e`.
+- **Inks**: crimson `#c4123b` (text shade `#e8455f`) and skin `#c98f78`. A low crimson light from the top right and a fine film grain replace the halftone and overprint.
+- **Type**: Instrument Serif for titles (italic for the name "Into it?", with the "?" in crimson), Work Sans for text; small labels in Work Sans caps with wide tracking. No all-caps display type.
+- **Answers**: Love it crimson solid · Yes skin solid · Curious skin outline with grain · No faint grey stripes. Icons stay.
+- **Shapes**: rounded cards (22px), pill buttons and tags, thin 1–1.5px rules.
+- **Motion**: the name develops from a blur; Love it gives one soft crimson glow; the progress bar is a thin crimson line.
+- **Files**: `styles-v2.css` (every rule scoped to `html[data-v="2"]`, loaded after `styles.css`), `v2/index.html` (built from `index.html` by `tools/make-v2.py`; run it after any change to `index.html`), `assets/icons-v2/`, `assets/og-image-v2.png`, `assets/fonts/instrument-serif-*.woff` (OFL). In JS, `V2` and `WORD` (helpers.js) switch the few things CSS can't: the halftone, light mode, the Love it effect and the share image palette.
