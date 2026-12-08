@@ -28,8 +28,6 @@ Files (no build step; plain scripts, loaded in this order):
 - `js/image.js`: share image (canvas)
 - `js/app.js`: boot only; loaded last
 
-v2 look (in test): `/v2/` loads the same files plus `styles-v2.css`. `v2/index.html` is generated: after changing `index.html`, run `python3 tools/make-v2.py`.
-
 ## Publish on GitHub Pages
 
 1. Push this folder to a GitHub repository.

@@ -126,7 +126,6 @@ function setDrag(el, a, p) {
 /* a small burst of riso dots (mostly pink, a few blue) from a point; only for Love it */
 function burst(x, y, host) {
   if (reduce) return;
-  if (V2) { glow(x, y, host); return; }
   /* inside an open dialog the dots must live in the dialog, or they'd sit under it */
   host = host || document.body;
   let ox = 0, oy = 0, pos = "fixed";
@@ -144,21 +143,6 @@ function burst(x, y, host) {
       { transform:`translate(calc(-50% + ${Math.cos(ang) * dist * 1.15}px), calc(-50% + ${Math.sin(ang) * dist * 1.15 + 18}px)) scale(.6)`, opacity:0 },
     ], { duration:650 + Math.random() * 250, easing:"cubic-bezier(.2,.8,.3,1)" }).onfinish = () => d.remove();
   }
-}
-/* v2: one soft crimson glow that swells and fades where Love it was picked */
-function glow(x, y, host) {
-  host = host || document.body;
-  let ox = 0, oy = 0, pos = "fixed";
-  if (host !== document.body) { const hb = host.getBoundingClientRect(); ox = hb.left - host.scrollLeft; oy = hb.top - host.scrollTop; pos = "absolute"; }
-  const d = document.createElement("i");
-  d.className = "glowfx";
-  d.style.cssText = `position:${pos};left:${x - ox}px;top:${y - oy}px`;
-  host.appendChild(d);
-  d.animate([
-    { transform:"translate(-50%,-50%) scale(.35)", opacity:0 },
-    { transform:"translate(-50%,-50%) scale(1)", opacity:.9, offset:.35 },
-    { transform:"translate(-50%,-50%) scale(1.25)", opacity:0 },
-  ], { duration:900, easing:"cubic-bezier(.2,.7,.3,1)" }).onfinish = () => d.remove();
 }
 const burstAt = el => { const b = el.getBoundingClientRect(); burst(b.left + b.width / 2, b.top + b.height / 2, el.closest("dialog[open]")); };
 /* shine the progress bar when a category is done */

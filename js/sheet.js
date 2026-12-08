@@ -95,7 +95,7 @@ function renderResults() {
   r.innerHTML = `
     <div class="rtop">
       <button class="iconbtn" id="rHome" type="button" aria-label="Back to start">${icon("back")}</button>
-      <span class="word">${WORD}</span>
+      <span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>
       ${themeBtn()}
     </div>
     <header class="rhead">
@@ -232,7 +232,7 @@ function renderGroup(list) {
   const names = people.map(pp => pp.name);
   const r = $("#results");
   r.innerHTML = `
-    <div class="rtop"><button class="iconbtn" id="gBack" type="button" aria-label="${t("Back to my sheet")}">${icon("back")}</button><span class="word">${WORD}</span>${themeBtn()}</div>
+    <div class="rtop"><button class="iconbtn" id="gBack" type="button" aria-label="${t("Back to my sheet")}">${icon("back")}</button><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>${themeBtn()}</div>
     <header class="rhead">
       <h1 class="display">${ov(esc(names.slice(0, -1).join(", ")) + " &amp; " + esc(names[names.length - 1]))}</h1>
       ${people.filter(pp => pp.pron || (pp.iam && pp.iam.length)).length ? `<p class="iam">${people.filter(pp => pp.pron || (pp.iam && pp.iam.length)).map(pp => `${esc(pp.name)}: ${[pp.pron && `<span class="pron">${esc(pp.pron)}</span>`, pp.iam && pp.iam.length && `<b>${esc(iamText(pp.iam))}</b>`].filter(Boolean).join(" · ")}`).join("<br>")}</p>` : ""}
@@ -261,7 +261,7 @@ function renderShared(ans, name, iam, pron) {
   const mine = answeredCount(myAns()) > 0;
   const r = $("#results");
   r.innerHTML = `
-    <div class="rtop"><span class="word">${WORD}</span>${themeBtn()}</div>
+    <div class="rtop"><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>${themeBtn()}</div>
     <header class="rhead">
       <h1 class="display">${ov(tf("{name}'s sheet", { name:esc(who) }))}</h1>
       ${aboutLine(pron, iam, x => tf("{who} is a {x}", { who:esc(who), x }))}
@@ -320,7 +320,7 @@ function renderCompare(theirs, name, iam, pron) {
       : `<p class="empty">${empty}</p>`}</section>`;
   const r = $("#results");
   r.innerHTML = `
-    <div class="rtop"><button class="iconbtn" id="cBack" type="button" aria-label="${tf("Back to {who}'s sheet", { who:esc(who) })}">${icon("back")}</button><span class="word">${WORD}</span>${themeBtn()}</div>
+    <div class="rtop"><button class="iconbtn" id="cBack" type="button" aria-label="${tf("Back to {who}'s sheet", { who:esc(who) })}">${icon("back")}</button><span class="word"><span class="ov" data-t="INTO IT?">INTO IT?</span></span>${themeBtn()}</div>
     <header class="rhead">
       <h1 class="display">${ov(tf("You &amp; {who}", { who:esc(who) }))}</h1>
       ${S.iam.length || iam.length || S.pron || pron ? `<p class="iam">${tf("You:")} ${[S.pron && `<span class="pron">${esc(S.pron)}</span>`, S.iam.length && `<b>${esc(iamText(S.iam))}</b>`].filter(Boolean).join(" · ")}<br>${esc(who)}: ${[pron && `<span class="pron">${esc(pron)}</span>`, iam.length && `<b>${esc(iamText(iam))}</b>`].filter(Boolean).join(" · ")}</p>` : ""}
