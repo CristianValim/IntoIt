@@ -15,8 +15,16 @@ function renderIntro(stay) {
     `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${esc(c.name)} <small>${c.items.filter(([id]) => (rolesOf(c, id) ? [id * 2, id * 2 + 1] : [id * 2]).some(fits)).length}</small></button>`).join("");
   const n = answeredCount(myAns());
   const qi = queueItems(), left = qi.total - qi.at;
-  $("#resumeRow").hidden = n === 0;
-  $("#start").textContent = n > 0 && left > 0 ? tf("Continue · {n} left", { n:left }) : n > 0 ? "Answer the rest" : "Start swiping";
+  /* one primary, one secondary: fresh → swipe + quick pick; mid-list → continue + sheet; done → sheet + answer the rest */
+  const done = n > 0 && left <= 0, start = $("#start"), sheet = $("#toResults");
+  start.textContent = n > 0 && left > 0 ? tf("Continue · {n} left", { n:left }) : n > 0 ? "Answer the rest" : "Start swiping";
+  start.classList.toggle("primary", !done);
+  sheet.classList.toggle("primary", done);
+  sheet.hidden = n === 0;
+  if (done) start.before(sheet); else start.after(sheet);
+  $("#quick").hidden = n > 0;
+  $("#quickAlt").hidden = !(n > 0 && left > 0);
+  $("#restartRow").hidden = n === 0;
   $("#allcats").textContent = S.cats.length === CATS.length ? "Clear all" : "Select all";
   $("#goerr").hidden = true;
   $("#customSum").textContent = tf("{n} of {total} categories", { n:S.cats.length, total:CATS.length });
@@ -88,3 +96,4 @@ $("#quick").onclick = () => {
   if (!S.cats.length) { err.textContent = "Pick at least one category to cover."; err.hidden = false; $("#custom").open = true; return; }
   beginPick();
 };
+$("#quickLink").onclick = () => $("#quick").onclick();

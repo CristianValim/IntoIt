@@ -76,20 +76,18 @@ try{if(sessionStorage.getItem("intoit-ret"))document.documentElement.classList.a
     <p class="err" id="goerr" hidden></p>
     <div class="who">
       <div class="field">
-        <label for="name">Name on your sheet <span style="font-weight:400;color:var(--ink-2)">(optional)</span></label>
+        <label for="name">Name on your sheet <span class="opt">(optional)</span></label>
         <input id="name" type="text" maxlength="30" autocomplete="off" placeholder="A nickname is fine">
       </div>
       <div class="field">
-        <label for="pron">Pronouns <span style="font-weight:400;color:var(--ink-2)">(optional)</span></label>
+        <label for="pron">Pronouns <span class="opt">(optional)</span></label>
         <input id="pron" type="text" maxlength="24" autocomplete="off" placeholder="they/them, she/her, he/him…">
       </div>
     </div>
     <button class="btn primary" id="start" type="button">Start swiping</button>
+    <button class="btn" id="toResults" type="button" hidden><svg class="i"><use href="#i-list"/></svg>My sheet</button>
     <button class="btn" id="quick" type="button">Quick pick · tap what you're into</button>
-    <div class="row" id="resumeRow" hidden>
-      <button class="btn small" id="toResults" type="button"><svg class="i"><use href="#i-list"/></svg>My sheet</button>
-      <button class="btn small" id="restart" type="button">Start over</button>
-    </div>
+    <p class="alt" id="quickAlt" hidden><button class="link" id="quickLink" type="button">or use Quick pick</button></p>
   </div>
 
   <details class="custom" id="custom">
@@ -105,6 +103,7 @@ try{if(sessionStorage.getItem("intoit-ret"))document.documentElement.classList.a
   <footer class="fine">
     <p>Your answers stay on this device. Nothing is sent anywhere unless you share it.</p>
     <p>Tap the INTO IT? title any time to hide the screen.</p>
+    <p id="restartRow" hidden><button class="link" id="restart" type="button">Start over</button></p>
     <p id="fbrow" hidden><button class="link fblink" type="button">Give feedback</button></p>
   </footer>
 </main>

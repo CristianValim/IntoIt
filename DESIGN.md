@@ -73,39 +73,39 @@ typography:
 rounded:
   none: "0px"
 spacing:
-  xs: "6px"
+  xs: "4px"
   sm: "8px"
-  md: "10px"
-  lg: "14px"
-  gutter: "18px"
-  xl: "22px"
-  2xl: "30px"
+  md: "12px"
+  lg: "16px"
+  gutter: "16px"
+  xl: "24px"
+  2xl: "32px"
 components:
   button:
     backgroundColor: "{colors.sheet}"
     textColor: "{colors.riso-blue}"
     typography: "{typography.label}"
     rounded: "{rounded.none}"
-    padding: "0 22px"
-    height: "54px"
+    padding: "0 24px"
+    height: "56px"
   button-primary:
     backgroundColor: "{colors.fluoro-pink}"
     textColor: "{colors.ink}"
     typography: "{typography.label}"
     rounded: "{rounded.none}"
-    padding: "0 22px"
-    height: "54px"
+    padding: "0 24px"
+    height: "56px"
   button-blue:
     backgroundColor: "{colors.riso-blue}"
     textColor: "{colors.sheet}"
     typography: "{typography.label}"
     rounded: "{rounded.none}"
-    padding: "0 22px"
-    height: "54px"
+    padding: "0 24px"
+    height: "56px"
   button-blue-hover:
     backgroundColor: "{colors.blue-deep}"
   button-small:
-    padding: "0 14px"
+    padding: "0 16px"
     height: "44px"
   tab-no:
     backgroundColor: "{colors.sheet}"
@@ -149,7 +149,7 @@ components:
     backgroundColor: "{colors.sheet}"
     textColor: "{colors.ink}"
     rounded: "{rounded.none}"
-    padding: "0 14px"
+    padding: "0 16px"
     height: "52px"
   segmented:
     backgroundColor: "{colors.sheet}"
@@ -163,11 +163,11 @@ components:
     backgroundColor: "{colors.sheet}"
     textColor: "{colors.ink}"
     rounded: "{rounded.none}"
-    padding: "16px 18px 20px"
+    padding: "16px 20px 20px"
   toast:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
-    padding: "12px 18px"
+    padding: "12px 16px"
 ---
 
 # Design System: Into It?
@@ -243,7 +243,7 @@ The two cards stacked beneath the top card take faint ink-washed sheets (#fdf3f8
 
 ## Layout
 
-A single centred column, max 560px wide (the deck narrows to 520px on screens 700px and wider), with an 18px side gutter and safe-area padding top and bottom. The deck is a full-height grid: top bar, progress strip, the card stage taking all remaining height, a skip row, then four equal answer tabs. The card sits inset 24px from the stage (42px at the bottom) so the four edge hints can sit outside it, the side hints set vertically. Intro and results are vertical stacks with 30px and 22px section gaps. Spacing steps are 6, 8, 10, 14, 18, 22, 30px. Short viewports (max-height 680px) shrink the card name to 44px and tabs to 54px.
+A single centred column, max 560px wide (the deck narrows to 520px on screens 700px and wider), with a 16px side gutter and safe-area padding top and bottom. The deck is a full-height grid: top bar, progress strip, the card stage taking all remaining height, a skip row, then four equal answer tabs. The card sits inset 24px from the stage (40px at the bottom) so the four edge hints can sit outside it, the side hints set vertically. Intro and results are vertical stacks with 32px and 24px section gaps. Spacing sits on a 4px grid: 4, 8, 12, 16, 24, 32px. Short viewports (max-height 680px) shrink the card name to 44px and tabs to 54px.
 
 ## Elevation & Depth
 
@@ -264,7 +264,7 @@ Every corner is square (0px radius), inputs included. Edges are drawn as printed
 
 ### Buttons
 Printed slabs: heavy caps, a 3px blue frame, square.
-- **Shape:** square (0px), 3px riso blue border, 54px tall, 22px side padding; small variant 44px tall, 14px padding.
+- **Shape:** square (0px), 3px riso blue border, 56px tall, 24px side padding; small variant 44px tall, 16px padding.
 - **Default:** sheet ground, blue label.
 - **Primary:** fluoro pink ground, Press Black label. One per screen (Start swiping, Share image).
 - **Blue:** solid blue ground, sheet label; hover darkens to Blue Deep.
@@ -274,7 +274,7 @@ Printed slabs: heavy caps, a 3px blue frame, square.
 
 ### Answer Tabs (signature)
 The deck's fallback controls, one per answer, in answer order No, Curious, Love it, Yes.
-- **Style:** four equal columns, 8px gap, 64px tall, 3px blue frame, 22px icon over a 12px caps label, each tab filled with its answer ink.
+- **Style:** four equal columns, 8px gap, 64px tall, 3px blue frame, 20px icon over a 12px caps label, each tab filled with its answer ink.
 - **Press:** 2px drop on `:active`.
 
 ### Chips
@@ -289,7 +289,7 @@ The deck's fallback controls, one per answer, in answer order No, Curious, Love 
 - **Corner Style:** square.
 - **Background:** sheet stock with paper grain, overlaid by a pink halftone tone whose dots grow from 0.35px to 2.65px radius down the page.
 - **Border:** 3px riso blue. **Shadow:** sheet lift.
-- **Internal Padding:** 16px 18px 20px.
+- **Internal Padding:** 16px 20px 20px.
 - **Anatomy:** a header strip (category name in blue caps left, page count right, 2px blue underline); a role badge (solid blue caps block) with a soft-ink role description; the item name overprinted at the bottom; an optional description on a translucent sheet backing.
 - **Drag:** as the card is dragged, a multiplied tint of the answer ink rises over the page, the matching edge hint lights while the others fade to 25%, and a rotated stamp (5px border in the answer's ink, dashed for "Curious") prints the answer word, settling from 1.15 to 1.0 scale.
 - **Release:** stamped, then flies off in the swipe direction with a rotation (300ms swipe, 420ms button, accelerating curve). New cards drop in from 40px above with a -3° tilt. Reduced motion replaces the fly-off with a fade. Undo brings the card back from the side it left, still stamped (420ms, house ease), the stamp lifting off as it lands; a skipped card drops in like a new one. Under reduced motion it only fades in.

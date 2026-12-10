@@ -8,7 +8,7 @@ const fbLink = () => FEEDBACK_URL ? `<p class="fine"><button class="link fblink"
 $("#fbrow").hidden = !FEEDBACK_URL;
 function openFeedback(done) {
   /* done = the first time someone reaches the end: a warmer heading, same box */
-  $("#fbT").textContent = done ? t("You made it to the end!") : t("Ideas? Bugs?");
+  $("#fbT").textContent = done ? t("You made it to the end") : t("Ideas? Bugs?");
   $("#fbLead").textContent = done ? t("Anything we should add, change or fix? It only takes a second.") : t("Tell us what to add, change or fix.");
   $("#fbcancel").textContent = done ? t("Maybe later") : t("Cancel");
   const d = $("#fbdlg"); d.classList.remove("closing"); $("#fbsend").disabled = false; d.showModal(); $("#fbtext").focus();
@@ -32,7 +32,7 @@ $("#fbsend").onclick = async () => {
       body:JSON.stringify({ text:text.slice(0, 1000), lang:LANG, hp:$("#fbhp").value }) });
     try { localStorage.setItem("intoit-fb", String(Date.now())); } catch (_) {}
     $("#fbtext").value = "";
-    closeCard($("#fbdlg"), () => toast(t("Sent. Thank you!")));
+    closeCard($("#fbdlg"), () => toast(t("Sent, thank you")));
   } catch (err) {
     $("#fbsend").disabled = false;
     toast(t("Couldn't send. Check your connection and try again."));
