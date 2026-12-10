@@ -38,7 +38,7 @@ const myAns = () => Object.fromEntries(Object.entries(S.answers).filter(([s]) =>
    STATE (localStorage)
    ============================================================ */
 const KEY = "intoit:v1";
-const fresh = () => ({ v:1, name:"", pron:"", body:"", iam:[], iamAsked:false, adult:false, seenWho:false, answers:{}, cats:CATS.map(c => c.id), queue:[], pos:0, hist:[] });
+const fresh = () => ({ v:1, name:"", pron:"", body:"", iam:[], iamAsked:false, adult:false, seenWho:false, answers:{}, mode:"swipe", cats:CATS.map(c => c.id), queue:[], pos:0, hist:[] });
 let S = fresh();
 try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.v === 1) S = Object.assign(fresh(), raw); } catch (e) {}
 /* categories added after someone first saved their picks start selected for them */

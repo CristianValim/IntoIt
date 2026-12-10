@@ -14,7 +14,10 @@ function renderIntro(stay) {
   $("#chips").innerHTML = CATS.map(c =>
     `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${esc(c.name)} <small>${c.items.filter(([id]) => (rolesOf(c, id) ? [id * 2, id * 2 + 1] : [id * 2]).some(fits)).length}</small></button>`).join("");
   const n = answeredCount(myAns());
-  const qi = queueItems(), left = qi.total - qi.at;
+  const qi = queueItems(), pickMode = S.mode === "pick";
+  /* Quick pick: items still blank in the chosen categories; cards: what is left in the deck */
+  const left = pickMode ? pickCats().reduce((k, c) => k + c.items.filter(([id]) => { const sl = itemSlots(c, id); return sl.length && sl.some(s => !S.answers[s]); }).length, 0)
+    : qi.total - qi.at;
   /* one primary, one secondary: fresh → swipe + quick pick; mid-list → continue + sheet; done → sheet + answer the rest */
   const done = n > 0 && left <= 0, start = $("#start"), sheet = $("#toResults");
   start.textContent = n > 0 && left > 0 ? tf("Continue · {n} left", { n:left }) : n > 0 ? "Answer the rest" : "Start swiping";
@@ -24,6 +27,7 @@ function renderIntro(stay) {
   if (done) start.before(sheet); else start.after(sheet);
   $("#quick").hidden = n > 0;
   $("#quickAlt").hidden = !(n > 0 && left > 0);
+  $("#quickLink").textContent = pickMode ? t("or swipe cards") : t("or use Quick pick");
   $("#restartRow").hidden = n === 0;
   $("#allcats").textContent = S.cats.length === CATS.length ? "Clear all" : "Select all";
   $("#goerr").hidden = true;
@@ -96,4 +100,9 @@ $("#quick").onclick = () => {
   if (!S.cats.length) { err.textContent = "Pick at least one category to cover."; err.hidden = false; $("#custom").open = true; return; }
   beginPick();
 };
-$("#quickLink").onclick = () => $("#quick").onclick();
+/* the other mode: from cards to Quick pick, or from Quick pick back to cards */
+$("#quickLink").onclick = () => {
+  if (S.mode !== "pick") { $("#quick").onclick(); return; }
+  if (!S.adult) { ageGate(); return; }
+  beginSwipe();
+};

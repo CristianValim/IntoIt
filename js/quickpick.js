@@ -29,6 +29,7 @@ const SHORT = { 1:t("No"), 2:t("Yes"), 3:t("Love it"), 4:t("Curious") };
 const CYCLE = { 0:2, 1:2, 2:3, 3:4, 4:0 };
 function beginPick() {
   if (!S.body) { askBody(beginPick); return; }
+  S.mode = "pick"; save();
   const cats = pickCats();
   /* start at the first category that still has something unanswered */
   const first = cats.findIndex(c => mySlots(c.id).some(s => !S.answers[s]));
@@ -191,10 +192,12 @@ $("#start").onclick = () => {
   const err = $("#goerr");
   if (!S.adult) { ageGate(); return; }
   if (!S.cats.length) { err.textContent = "Pick at least one category to cover."; err.hidden = false; $("#custom").open = true; return; }
-  beginSwipe();
+  /* Continue resumes the mode used last (cards or Quick pick) */
+  if (S.mode === "pick" && answeredCount(myAns()) > 0) beginPick(); else beginSwipe();
 };
 function beginSwipe() {
   if (!S.body) { askBody(); return; }
+  S.mode = "swipe"; save();
   if (S.pos >= S.queue.length) buildQueue();
   if (!S.queue.length) { toast("You've answered everything here."); renderResults(); return; }
   startDeck();
