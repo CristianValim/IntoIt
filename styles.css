@@ -300,7 +300,7 @@ html.langin body,html.langout body{opacity:0}
 .go .btn{width:100%}
 .go .alt{text-align:center;margin-top:-4px}
 .fine{font-size:14px;color:var(--ink-2);border-top:2px solid var(--blue);padding-top:16px}
-footer.fine{display:flex;flex-wrap:wrap;gap:8px 24px}
+footer.fine{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
 footer.fine > p:not(#restartRow):not(#fbrow){flex-basis:100%}
 footer.fine .link{padding:0 8px 0 0;min-height:44px}
 .custom{border:var(--rule);background:var(--sheet)}
